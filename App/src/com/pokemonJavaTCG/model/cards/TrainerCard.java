@@ -1,0 +1,43 @@
+package com.pokemonJavaTCG.model.cards;
+
+import com.pokemonJavaTCG.model.battlesystem.Game;
+import com.pokemonJavaTCG.model.battlesystem.Player;
+
+public class TrainerCard extends AbstractCard implements Effect {
+
+    private final String trainerType; // "Soporte" u "Objeto"
+
+    public TrainerCard(String name, String trainerType) {
+        super(name, "Trainer");
+        this.trainerType = trainerType;
+    }
+
+    public String getTrainerType() {
+        return trainerType;
+    }
+
+    public boolean isSupport() {
+        return "Soporte".equals(trainerType);
+    }
+
+    @Override
+    public boolean activateEffect(Game game, Player player) {
+        return activateEffect(game, player, null);
+    }
+
+    @Override
+    public boolean activateEffect(Game game, Player player, PokemonCard target) {
+        if (player == null) {
+            return false;
+        }
+
+        switch (getName()) {
+            case "Investigacion del Profesor":
+                return player.useProfessorResearch();
+            case "Misty":
+                return player.attachWaterEnergy(target, (byte) 3) > 0;
+            default:
+                return false;
+        }
+    }
+}
