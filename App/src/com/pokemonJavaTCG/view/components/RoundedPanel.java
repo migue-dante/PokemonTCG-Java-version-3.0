@@ -1,4 +1,4 @@
-package com.pokemonJavaTCG.view;
+package com.pokemonJavaTCG.view.components;
 
 import java.awt.Color;
 import java.awt.Graphics;

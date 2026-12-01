@@ -1,5 +1,7 @@
-package com.pokemonJavaTCG.view;
+package com.pokemonJavaTCG.view.components;
 
+import com.pokemonJavaTCG.util.ResourceManager;
+import com.pokemonJavaTCG.view.panels.GameWindows;
 import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Font;
@@ -26,7 +28,7 @@ public class PokemonSlotPanel extends RoundedPanel {
         setCursor(new Cursor(Cursor.HAND_CURSOR));
 
         nameLabel = new JLabel("");
-        nameLabel.setFont(new Font("SansSerif", Font.BOLD, 11));
+        nameLabel.setFont(new Font("SansSerif", Font.BOLD, 12));
         nameLabel.setBounds(12, 6, 145, 16);
         add(nameLabel);
 
@@ -69,14 +71,14 @@ public class PokemonSlotPanel extends RoundedPanel {
             hpLabel.setText("");
             energyLabel.setText("");
         } else {
-            nameLabel.setText(data.name + " · " + data.stage);
+            nameLabel.setText(data.name);
             hpLabel.setText("PS: " + data.currentHp + "/" + data.maxHp);
             if (data.energyCount > 0) {
-                energyLabel.setText(data.energyDisplayName + " x" + data.energyCount);
+                energyLabel.setText("Energía: " + data.energyDisplayName + " " + data.energyCount);
             } else {
-                energyLabel.setText("Sin energía");
+                energyLabel.setText("Energía:");
             }
-            ImageIcon icon = MediaUtils.loadSprite(data.spritePath, 50, 50);
+            ImageIcon icon = ResourceManager.loadSprite(data.spritePath, 50, 50);
             spriteLabel.setIcon(icon);
         }
         repaint();
