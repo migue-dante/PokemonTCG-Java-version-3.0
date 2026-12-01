@@ -1,6 +1,7 @@
 package com.pokemonJavaTCG.view.panels;
 
 import com.pokemonJavaTCG.util.ResourceManager;
+import com.pokemonJavaTCG.view.ThemeManager;
 import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Font;
@@ -73,12 +74,13 @@ public class CoinFlipPanel extends JPanel {
         add(bluePanelVerticalRight);
 
         redPaneltop = new JPanel();
-        redPaneltop.setBackground(new Color(255, 56, 49));
+        ThemeManager.getInstance().registerBarPanel(redPaneltop);
         redPaneltop.setBounds(0, 0, 700, 110);
         add(redPaneltop);
 
         redPanelbottom = new JPanel();
-        redPanelbottom.setBackground(new Color(255, 56, 49));
+        ThemeManager.getInstance().registerBarPanel(redPanelbottom);
+        redPanelbottom.setLayout(null);
         redPanelbottom.setBounds(0, 390, 700, 110);
         add(redPanelbottom);
 
@@ -134,9 +136,8 @@ public class CoinFlipPanel extends JPanel {
         btnAccion.setForeground(Color.WHITE);
         btnAccion.setFont(new Font("SansSerif", Font.BOLD, 17));
         btnAccion.setFocusPainted(false);
-        btnAccion.setBounds(505, 420, 170, 45);
-        add(btnAccion);
-        setComponentZOrder(btnAccion, 0);
+        btnAccion.setBounds(505, 30, 170, 45);
+        redPanelbottom.add(btnAccion);
 
         // Animacion y eventos
         animationTimer = new Timer(50, new ActionListener() {

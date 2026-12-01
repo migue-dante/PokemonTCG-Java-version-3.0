@@ -25,4 +25,15 @@ public class RoundedPanel extends JPanel {
         g2.setColor(bgColor);
         g2.fillRoundRect(0, 0, getWidth(), getHeight(), radius, radius);
     }
+
+    @Override
+    public void setBackground(Color bg) {
+        super.setBackground(bg);
+        this.bgColor = bg;
+    }
+
+
+
+
+
 }

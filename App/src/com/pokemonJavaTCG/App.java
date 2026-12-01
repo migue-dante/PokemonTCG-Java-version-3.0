@@ -1,5 +1,3 @@
-
-
 package com.pokemonJavaTCG;
 
 import com.pokemonJavaTCG.view.console.ConsoleUI;

@@ -1,6 +1,7 @@
 package com.pokemonJavaTCG.view.panels;
 
 import com.pokemonJavaTCG.util.ResourceManager;
+import com.pokemonJavaTCG.view.ThemeManager;
 import com.pokemonJavaTCG.view.audio.BackgroundMusic;
 import com.pokemonJavaTCG.view.audio.AudioManager;
 import com.pokemonJavaTCG.view.components.PokemonSlotPanel;
@@ -46,7 +47,6 @@ public class GameWindows extends JPanel {
     private static final String LOGO3_PATH = "/images/windowsAccessories/logo3.png";
     private static final String ENERGY_BASE_PATH = "/images/typesPokemons/typesEnergy/";
 
-    private static final Color RED_COLOR = new Color(255, 56, 49);
     private static final Color BLUE_COLOR = new Color(14, 76, 117);
     private static final Color CARD_COLOR = new Color(208, 214, 222, 235);
     private static final Color SELECTION_BORDER_COLOR = new Color(255, 204, 0);
@@ -341,12 +341,12 @@ public class GameWindows extends JPanel {
 
         // Barras superior e inferior
         JPanel topRedBar = new JPanel();
-        topRedBar.setBackground(RED_COLOR);
+        ThemeManager.getInstance().registerBarPanel(topRedBar);
         topRedBar.setBounds(0, 0, 800, 26);
         add(topRedBar);
 
         JPanel bottomRedBar = new JPanel();
-        bottomRedBar.setBackground(RED_COLOR);
+        ThemeManager.getInstance().registerBarPanel(bottomRedBar);
         bottomRedBar.setLayout(null);
         bottomRedBar.setBounds(0, 444, 800, 56);
         add(bottomRedBar);
