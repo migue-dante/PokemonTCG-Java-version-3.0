@@ -2,6 +2,7 @@ package com.pokemonJavaTCG.view.panels;
 
 import com.pokemonJavaTCG.util.ResourceManager;
 import com.pokemonJavaTCG.util.ValidationUtil;
+import com.pokemonJavaTCG.view.ThemeManager;
 import com.pokemonJavaTCG.view.dialogs.PlayerDialogs;
 import java.awt.CardLayout;
 import java.awt.Color;
@@ -57,11 +58,12 @@ public class CreatePlayers extends JPanel {
         this.bluePanelVerticalRight.setBounds(700, 0, 100, 500);
         this.add(this.bluePanelVerticalRight);
         this.redPaneltop = new JPanel();
-        this.redPaneltop.setBackground(new Color(255, 56, 49));
+        ThemeManager.getInstance().registerBarPanel(this.redPaneltop);
         this.redPaneltop.setBounds(0, 0, 700, 110);
         this.add(this.redPaneltop);
         this.redPanelbottom = new JPanel();
-        this.redPanelbottom.setBackground(new Color(255, 56, 49));
+        ThemeManager.getInstance().registerBarPanel(this.redPanelbottom);
+        this.redPanelbottom.setLayout(null);
         this.redPanelbottom.setBounds(0, 390, 700, 110);
         this.add(this.redPanelbottom);
         String[] opcionesDeck = new String[]{"Escoje tu Deck...", "Fuego", "Agua", "Eléctrico", "Psíquico"};
@@ -112,9 +114,8 @@ public class CreatePlayers extends JPanel {
         this.btnSiguiente.setForeground(Color.WHITE);
         this.btnSiguiente.setFont(new Font("SansSerif", 1, 18));
         this.btnSiguiente.setFocusPainted(false);
-        this.btnSiguiente.setBounds(530, 420, 140, 45);
-        this.add(this.btnSiguiente);
-        this.setComponentZOrder(this.btnSiguiente, 0);
+        this.btnSiguiente.setBounds(530, 30, 140, 45);
+        this.redPanelbottom.add(this.btnSiguiente);
         this.pokeballsVerticales = new JLabel("", 0);
         ImageIcon iconPokeballs = ResourceManager.loadIcon("/images/windowsAccessories/vertical_pokeballs_recortadas.png", 100, 380);
         if (iconPokeballs != null) {

@@ -1,10 +1,8 @@
-
 package com.pokemonJavaTCG.view;
 
+import com.pokemonJavaTCG.util.ResourceManager;
+import com.pokemonJavaTCG.view.dialogs.SettingsDialog;
 import com.pokemonJavaTCG.view.panels.MainMenu;
-import com.pokemonJavaTCG.view.audio.AudioManager;
-import com.pokemonJavaTCG.view.components.SoundToggleButton;
-
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
@@ -12,20 +10,29 @@ import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.Image;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
+import java.net.URL;
+import javax.swing.ImageIcon;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.SwingConstants;
 
 public class PrincipalWindows extends JFrame {
+
+    private static final String GEAR_ICON_PATH = "/images/windowsAccessories/engranaje.png";
+
     int xMouse;
     int yMouse;
-    private JLabel LabelExit;
+    private JLabel labelExit;
+    private JLabel labelSettings;
     private JPanel container;
     private MainMenu mainMenu;
     private JPanel panelExit;
+    private JPanel panelSettings;
     private JPanel topBar;
 
     public PrincipalWindows() {
@@ -36,60 +43,117 @@ public class PrincipalWindows extends JFrame {
         this.container = new JPanel();
         this.mainMenu = new MainMenu();
         this.topBar = new JPanel();
+        this.panelSettings = new JPanel();
+        this.labelSettings = new JLabel();
         this.panelExit = new JPanel();
-        this.LabelExit = new JLabel();
-        this.setDefaultCloseOperation(3);
+        this.labelExit = new JLabel();
+
+        this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         this.setLocationByPlatform(true);
         this.setName("principalWindows");
         this.setUndecorated(true);
         this.setResizable(false);
+
         this.container.setPreferredSize(new Dimension(800, 500));
-        this.container.addMouseListener(new MouseAdapter() {
-        });
         this.container.setLayout(new CardLayout());
         this.container.add(this.mainMenu, "MENU");
-        this.getContentPane().add(this.container, "Center");
-        this.topBar.setBackground(new Color(0, 0, 0));
+        this.getContentPane().add(this.container, BorderLayout.CENTER);
+
+        // Barra superior
+        this.topBar.setBackground(Color.BLACK);
         this.topBar.setPreferredSize(new Dimension(800, 36));
-        this.topBar.setLayout(new FlowLayout(2, 10, 4));
+        this.topBar.setLayout(new FlowLayout(FlowLayout.RIGHT, 10, 4));
         this.topBar.addMouseMotionListener(new MouseMotionAdapter() {
+            @Override
             public void mouseDragged(MouseEvent evt) {
-                PrincipalWindows.this.topBarMouseDragged(evt);
+                topBarMouseDragged(evt);
             }
         });
         this.topBar.addMouseListener(new MouseAdapter() {
+            @Override
             public void mousePressed(MouseEvent evt) {
-                PrincipalWindows.this.topBarMousePressed(evt);
+                topBarMousePressed(evt);
             }
         });
-        this.panelExit.setBackground(new Color(255, 255, 255));
-        this.panelExit.setPreferredSize(new Dimension(28, 28));
-        this.panelExit.addMouseListener(new MouseAdapter() {
-        });
-        this.panelExit.setLayout(new BorderLayout());
-        this.LabelExit.setFont(new Font("sansserif", 0, 18));
-        this.LabelExit.setText("X");
-        this.LabelExit.setHorizontalAlignment(0);
-        this.LabelExit.setVerticalAlignment(0);
-        this.LabelExit.setCursor(new Cursor(12));
-        this.LabelExit.addMouseListener(new MouseAdapter() {
+
+        // Boton de configuraciones (engranaje)
+        this.panelSettings.setBackground(Color.WHITE);
+        this.panelSettings.setPreferredSize(new Dimension(28, 28));
+        this.panelSettings.setLayout(new BorderLayout());
+
+        this.labelSettings.setHorizontalAlignment(SwingConstants.CENTER);
+        this.labelSettings.setVerticalAlignment(SwingConstants.CENTER);
+        this.labelSettings.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        ImageIcon gearIcon = loadScaledIcon(GEAR_ICON_PATH, 20, 20);
+        if (gearIcon != null) {
+            this.labelSettings.setIcon(gearIcon);
+        }
+        this.labelSettings.addMouseListener(new MouseAdapter() {
+            @Override
             public void mouseClicked(MouseEvent evt) {
-                PrincipalWindows.this.LabelExitMouseClicked(evt);
+                openSettingsDialog();
             }
 
+            @Override
             public void mouseEntered(MouseEvent evt) {
-                PrincipalWindows.this.LabelExitMouseEntered(evt);
+                panelSettings.setBackground(new Color(220, 220, 220));
             }
 
+            @Override
             public void mouseExited(MouseEvent evt) {
-                PrincipalWindows.this.LabelExitMouseExited(evt);
+                panelSettings.setBackground(Color.WHITE);
             }
         });
-        this.panelExit.add(this.LabelExit, "Center");
-        this.topBar.add(new SoundToggleButton(AudioManager.getInstance()));
+        this.panelSettings.add(this.labelSettings, BorderLayout.CENTER);
+
+        // Boton cerrar
+        this.panelExit.setBackground(Color.WHITE);
+        this.panelExit.setPreferredSize(new Dimension(28, 28));
+        this.panelExit.setLayout(new BorderLayout());
+
+        this.labelExit.setFont(new Font("SansSerif", Font.PLAIN, 18));
+        this.labelExit.setText("X");
+        this.labelExit.setHorizontalAlignment(SwingConstants.CENTER);
+        this.labelExit.setVerticalAlignment(SwingConstants.CENTER);
+        this.labelExit.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        this.labelExit.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent evt) {
+                labelExitMouseClicked(evt);
+            }
+
+            @Override
+            public void mouseEntered(MouseEvent evt) {
+                labelExitMouseEntered(evt);
+            }
+
+            @Override
+            public void mouseExited(MouseEvent evt) {
+                labelExitMouseExited(evt);
+            }
+        });
+        this.panelExit.add(this.labelExit, BorderLayout.CENTER);
+
+        this.topBar.add(this.panelSettings);
         this.topBar.add(this.panelExit);
-        this.getContentPane().add(this.topBar, "First");
+        this.getContentPane().add(this.topBar, BorderLayout.NORTH);
         this.pack();
+    }
+
+    private void openSettingsDialog() {
+        SettingsDialog dialog = new SettingsDialog(this);
+        dialog.setVisible(true);
+    }
+
+    private ImageIcon loadScaledIcon(String path, int width, int height) {
+        URL resource = ResourceManager.findResource(path);
+        if (resource == null) {
+            System.err.println("Icon resource not found: " + path);
+            return null;
+        }
+        ImageIcon original = new ImageIcon(resource);
+        Image scaled = original.getImage().getScaledInstance(width, height, Image.SCALE_SMOOTH);
+        return new ImageIcon(scaled);
     }
 
     private void topBarMousePressed(MouseEvent evt) {
@@ -103,15 +167,15 @@ public class PrincipalWindows extends JFrame {
         this.setLocation(x - this.xMouse, y - this.yMouse);
     }
 
-    private void LabelExitMouseClicked(MouseEvent evt) {
+    private void labelExitMouseClicked(MouseEvent evt) {
         System.exit(0);
     }
 
-    private void LabelExitMouseEntered(MouseEvent evt) {
+    private void labelExitMouseEntered(MouseEvent evt) {
         this.panelExit.setBackground(new Color(220, 53, 69));
     }
 
-    private void LabelExitMouseExited(MouseEvent evt) {
-        this.panelExit.setBackground(Color.white);
+    private void labelExitMouseExited(MouseEvent evt) {
+        this.panelExit.setBackground(Color.WHITE);
     }
 }
