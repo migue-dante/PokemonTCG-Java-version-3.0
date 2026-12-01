@@ -1,25 +1,26 @@
-package com.pokemonJavaTCG.view;
+package com.pokemonJavaTCG.view.panels;
 
+import com.pokemonJavaTCG.util.ResourceManager;
+import com.pokemonJavaTCG.util.ValidationUtil;
+import com.pokemonJavaTCG.view.dialogs.PlayerDialogs;
 import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Font;
-import java.awt.Image;
 import java.awt.LayoutManager;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
-import java.net.URL;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.border.Border;
 
 public class CreatePlayers extends JPanel {
+    private static final String NAME_PLACEHOLDER = "Escribe tu nombre |";
     private JPanel redPaneltop;
     private JPanel redPanelbottom;
     private JPanel bluePanelVerticalRight;
@@ -72,12 +73,12 @@ public class CreatePlayers extends JPanel {
         this.lblJugador.setBackground(new Color(14, 76, 117));
         this.lblJugador.setForeground(Color.WHITE);
         this.lblJugador.setFont(new Font("SansSerif", 1, 18));
-        this.txtNombre = new JTextField("Escribe tu nombre |");
+        this.txtNombre = new JTextField(NAME_PLACEHOLDER);
         this.txtNombre.setFont(new Font("SansSerif", 1, 22));
         this.txtNombre.setBorder((Border)null);
         this.txtNombre.addFocusListener(new FocusAdapter() {
             public void focusGained(FocusEvent e) {
-                if (CreatePlayers.this.txtNombre.getText().equals("Escribe tu nombre |")) {
+                if (CreatePlayers.this.txtNombre.getText().equals(NAME_PLACEHOLDER)) {
                     CreatePlayers.this.txtNombre.setText("");
                 }
 
@@ -85,7 +86,7 @@ public class CreatePlayers extends JPanel {
 
             public void focusLost(FocusEvent e) {
                 if (CreatePlayers.this.txtNombre.getText().isEmpty()) {
-                    CreatePlayers.this.txtNombre.setText("Escribe tu nombre |");
+                    CreatePlayers.this.txtNombre.setText(NAME_PLACEHOLDER);
                 }
 
             }
@@ -115,7 +116,7 @@ public class CreatePlayers extends JPanel {
         this.add(this.btnSiguiente);
         this.setComponentZOrder(this.btnSiguiente, 0);
         this.pokeballsVerticales = new JLabel("", 0);
-        ImageIcon iconPokeballs = this.cargarIcono("/media/images/windowsAccessories/vertical_pokeballs_recortadas.png", 100, 380);
+        ImageIcon iconPokeballs = ResourceManager.loadIcon("/images/windowsAccessories/vertical_pokeballs_recortadas.png", 100, 380);
         if (iconPokeballs != null) {
             this.pokeballsVerticales.setIcon(iconPokeballs);
         }
@@ -124,7 +125,7 @@ public class CreatePlayers extends JPanel {
         this.add(this.pokeballsVerticales);
         this.setComponentZOrder(this.pokeballsVerticales, 0);
         this.logoSmall = new JLabel();
-        ImageIcon iconLogo2 = this.cargarIcono("/media/images/windowsAccessories/logo2.png", 90, 90);
+        ImageIcon iconLogo2 = ResourceManager.loadIcon("/images/windowsAccessories/logo2.png", 90, 90);
         if (iconLogo2 != null) {
             this.logoSmall.setIcon(iconLogo2);
         }
@@ -136,7 +137,7 @@ public class CreatePlayers extends JPanel {
             public void actionPerformed(ActionEvent e) {
                 String nombreActual = CreatePlayers.this.txtNombre.getText();
                 String deckActual = (String)CreatePlayers.this.cmbDeck.getSelectedItem();
-                if (!nombreActual.isEmpty() && !nombreActual.equals("Escribe tu nombre |") && CreatePlayers.this.cmbDeck.getSelectedIndex() != 0) {
+                if (ValidationUtil.isPlayerNameEntered(nombreActual, NAME_PLACEHOLDER) && CreatePlayers.this.cmbDeck.getSelectedIndex() != 0) {
                     if (CreatePlayers.this.numeroJugador == 1) {
                         CreatePlayers panelP2 = new CreatePlayers(CreatePlayers.this.containerRef, 2, nombreActual, deckActual);
                         CreatePlayers.this.containerRef.add(panelP2, "PLAYER2");
@@ -155,29 +156,10 @@ public class CreatePlayers extends JPanel {
                     }
 
                 } else {
-                    JOptionPane.showMessageDialog(CreatePlayers.this, "Debe ingresar el nombre y seleccionar un deck.", "Advertencia", 2);
+                    PlayerDialogs.showMissingPlayerData(CreatePlayers.this);
                 }
             }
         });
     }
 
-    private ImageIcon cargarIcono(String ruta, int anchoDisponible, int altoDisponible) {
-        URL recurso = this.getClass().getResource(ruta);
-        if (recurso == null) {
-            return null;
-        } else {
-            ImageIcon iconoOriginal = new ImageIcon(recurso);
-            int anchoOriginal = iconoOriginal.getIconWidth();
-            int altoOriginal = iconoOriginal.getIconHeight();
-            if (anchoOriginal > 0 && altoOriginal > 0) {
-                double escala = Math.min((double)anchoDisponible / (double)anchoOriginal, (double)altoDisponible / (double)altoOriginal);
-                int anchoEscalado = (int)((double)anchoOriginal * escala);
-                int altoEscalado = (int)((double)altoOriginal * escala);
-                Image imagenEscalada = iconoOriginal.getImage().getScaledInstance(anchoEscalado, altoEscalado, 4);
-                return new ImageIcon(imagenEscalada);
-            } else {
-                return null;
-            }
-        }
-    }
 }

@@ -1,6 +1,7 @@
 {
     "java.project.sourcePaths": [
-        "App/src"
+        "App/src",
+        "resources"
     ],
     "java.project.outputPath": "App/bin"
 }

@@ -5,7 +5,11 @@ import java.awt.Image;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.net.MalformedURLException;
 import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import javax.imageio.ImageIO;
 import javax.swing.ImageIcon;
 
@@ -15,7 +19,26 @@ public final class ResourceManager {
     }
 
     public static URL findResource(String path) {
-        return ValidationUtil.hasText(path) ? ResourceManager.class.getResource(path) : null;
+        if (!ValidationUtil.hasText(path)) {
+            return null;
+        }
+        URL url = ResourceManager.class.getResource(path);
+        if (url != null) {
+            return url;
+        }
+        // Fallback for when resources/ is not on the classpath (IDE or plain javac/java runs).
+        String relative = path.startsWith("/") ? path.substring(1) : path;
+        for (String root : new String[] {"App/resources", "resources", "../resources"}) {
+            Path file = Paths.get(root, relative);
+            if (Files.isRegularFile(file)) {
+                try {
+                    return file.toUri().toURL();
+                } catch (MalformedURLException exception) {
+                    return null;
+                }
+            }
+        }
+        return null;
     }
 
     public static ImageIcon loadIcon(String path, int maxWidth, int maxHeight) {

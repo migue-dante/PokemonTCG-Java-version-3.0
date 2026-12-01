@@ -1,15 +1,14 @@
-package com.pokemonJavaTCG.view;
+package com.pokemonJavaTCG.view.panels;
 
+import com.pokemonJavaTCG.util.ResourceManager;
 import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.Image;
 import java.awt.RenderingHints;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.net.URL;
 import java.util.Random;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
@@ -20,8 +19,8 @@ import javax.swing.Timer;
 
 public class CoinFlipPanel extends JPanel {
 
-    private static final String HEADS_IMAGE_PATH = "/media/images/windowsAccessories/moneda_cara.png";
-    private static final String TAILS_IMAGE_PATH = "/media/images/windowsAccessories/moneda_sello.png";
+    private static final String HEADS_IMAGE_PATH = "/images/windowsAccessories/moneda_cara.png";
+    private static final String TAILS_IMAGE_PATH = "/images/windowsAccessories/moneda_sello.png";
     private static final int TOTAL_FRAMES = 18;
     private static final int COIN_DIAMETER = 170;
 
@@ -85,14 +84,14 @@ public class CoinFlipPanel extends JPanel {
 
         // Decoraciones laterales
         pokeballsVerticales = new JLabel("", SwingConstants.CENTER);
-        ImageIcon iconPokeballs = cargarIcono("/media/images/windowsAccessories/vertical_pokeballs_recortadas.png", 100, 380);
+        ImageIcon iconPokeballs = ResourceManager.loadIcon("/images/windowsAccessories/vertical_pokeballs_recortadas.png", 100, 380);
         if (iconPokeballs != null) pokeballsVerticales.setIcon(iconPokeballs);
         pokeballsVerticales.setBounds(700, 5, 100, 380);
         add(pokeballsVerticales);
         setComponentZOrder(pokeballsVerticales, 0);
 
         logoSmall = new JLabel();
-        ImageIcon iconLogo2 = cargarIcono("/media/images/windowsAccessories/logo2.png", 90, 90);
+        ImageIcon iconLogo2 = ResourceManager.loadIcon("/images/windowsAccessories/logo2.png", 90, 90);
         if (iconLogo2 != null) logoSmall.setIcon(iconLogo2);
         logoSmall.setBounds(705, 395, 90, 90);
         add(logoSmall);
@@ -120,8 +119,8 @@ public class CoinFlipPanel extends JPanel {
         add(lblGanador);
         setComponentZOrder(lblGanador, 0);
 
-        headsImage = cargarIcono(HEADS_IMAGE_PATH, COIN_DIAMETER, COIN_DIAMETER);
-        tailsImage = cargarIcono(TAILS_IMAGE_PATH, COIN_DIAMETER, COIN_DIAMETER);
+        headsImage = ResourceManager.loadIcon(HEADS_IMAGE_PATH, COIN_DIAMETER, COIN_DIAMETER);
+        tailsImage = ResourceManager.loadIcon(TAILS_IMAGE_PATH, COIN_DIAMETER, COIN_DIAMETER);
 
         coinCanvas = new CoinCanvas();
         coinCanvas.setOpaque(false);
@@ -185,24 +184,11 @@ public class CoinFlipPanel extends JPanel {
                     containerRef.add(gameWindows, "GAME_BOARD");
                     CardLayout cl = (CardLayout) containerRef.getLayout();
                     cl.show(containerRef, "GAME_BOARD");
+                    // Primero se muestra el tablero y después empieza la preparación
                     gameWindows.startMatch();
                 }
             }
         });
-    }
-
-    private ImageIcon cargarIcono(String ruta, int anchoDisponible, int altoDisponible) {
-        URL recurso = getClass().getResource(ruta);
-        if (recurso == null) return null;
-        ImageIcon iconoOriginal = new ImageIcon(recurso);
-        int anchoOriginal = iconoOriginal.getIconWidth();
-        int altoOriginal = iconoOriginal.getIconHeight();
-        if (anchoOriginal <= 0 || altoOriginal <= 0) return null;
-        double escala = Math.min((double) anchoDisponible / anchoOriginal, (double) altoDisponible / altoOriginal);
-        int anchoEscalado = (int) (anchoOriginal * escala);
-        int altoEscalado = (int) (altoOriginal * escala);
-        Image imagenEscalada = iconoOriginal.getImage().getScaledInstance(anchoEscalado, altoEscalado, Image.SCALE_SMOOTH);
-        return new ImageIcon(imagenEscalada);
     }
 
     private class CoinCanvas extends JPanel {

@@ -27,7 +27,7 @@ Este proyecto continúa el [Mini Proyecto 1](https://github.com/Herreron/Pokemon
 2. Compila el juego:
 
    ```
-   javac -d out -sourcepath App/src App/src/App.java
+   javac -d out -sourcepath App/src App/src/com/pokemonJavaTCG/App.java
    ```
 
 3. Ejecútalo. El comando cambia un poco según tu sistema:
@@ -35,18 +35,18 @@ Este proyecto continúa el [Mini Proyecto 1](https://github.com/Herreron/Pokemon
    **Linux y macOS**
 
    ```
-   java -cp out:App/src App
+   java -cp out:App/resources com.pokemonJavaTCG.App
    ```
 
    **Windows**
 
    ```
-   java -cp "out;App/src" App
+   java -cp "out;App/resources" com.pokemonJavaTCG.App
    ```
 
 4. En la terminal aparece la pregunta *"Deseas jugar por consola o por interfaz gráfica?"*. Escribe `2` y pulsa **ENTER** para abrir la ventana del juego.
 
-> **Importante:** en el comando de ejecución hay que incluir `App/src` (como aparece arriba), porque ahí están las imágenes, la música y los gritos de los Pokémon. Si solo escribes `java -cp out App`, el juego abre pero sin imágenes ni sonido.
+> **Importante:** en el comando de ejecución hay que incluir `App/resources` (como aparece arriba), porque ahí están las imágenes, la música y los gritos de los Pokémon. Si solo escribes `java -cp out com.pokemonJavaTCG.App`, el juego abre pero sin imágenes ni sonido.
 
 Para salir en cualquier momento usa el botón **X** de la esquina superior derecha de la ventana, o **Salir al escritorio** en el menú principal.
 

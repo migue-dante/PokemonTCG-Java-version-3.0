@@ -1,7 +1,12 @@
-package com.pokemonJavaTCG.model.battlesystem;
+package com.pokemonJavaTCG.view.console;
 
 import java.util.ArrayList;
 import java.util.Scanner;
+import com.pokemonJavaTCG.model.battlesystem.Deck;
+import com.pokemonJavaTCG.model.battlesystem.DeckFactory;
+import com.pokemonJavaTCG.model.battlesystem.Game;
+import com.pokemonJavaTCG.model.battlesystem.Hand;
+import com.pokemonJavaTCG.model.battlesystem.Player;
 import com.pokemonJavaTCG.model.cards.AbstractCard;
 import com.pokemonJavaTCG.model.cards.Attack;
 import com.pokemonJavaTCG.model.cards.ObjectCatalog;
@@ -11,6 +16,7 @@ import com.pokemonJavaTCG.model.cards.PokemonCatalog;
 import com.pokemonJavaTCG.model.cards.TrainerCard;
 import com.pokemonJavaTCG.model.cards.TrainerCatalog;
 import com.pokemonJavaTCG.model.cards.Type;
+import com.pokemonJavaTCG.util.ValidationUtil;
 
 public class ConsoleUI {
 
@@ -59,7 +65,7 @@ public class ConsoleUI {
                 return;
             }
             firstName = scanner.nextLine().trim();
-            if (firstName.isEmpty()) {
+            if (!ValidationUtil.hasText(firstName)) {
                 System.out.println("El nombre no puede estar vacio.");
             }
         }
@@ -72,7 +78,7 @@ public class ConsoleUI {
                 return;
             }
             secondName = scanner.nextLine().trim();
-            if (secondName.isEmpty()) {
+            if (!ValidationUtil.hasText(secondName)) {
                 System.out.println("El nombre no puede estar vacio.");
             } else if (secondName.equalsIgnoreCase(firstName)) {
                 System.out.println("Ese nombre ya lo usa el jugador 1. Elige otro nombre.");

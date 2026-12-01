@@ -1,6 +1,10 @@
 
 package com.pokemonJavaTCG.view;
 
+import com.pokemonJavaTCG.view.panels.MainMenu;
+import com.pokemonJavaTCG.view.audio.AudioManager;
+import com.pokemonJavaTCG.view.components.SoundToggleButton;
+
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
@@ -82,6 +86,7 @@ public class PrincipalWindows extends JFrame {
             }
         });
         this.panelExit.add(this.LabelExit, "Center");
+        this.topBar.add(new SoundToggleButton(AudioManager.getInstance()));
         this.topBar.add(this.panelExit);
         this.getContentPane().add(this.topBar, "First");
         this.pack();

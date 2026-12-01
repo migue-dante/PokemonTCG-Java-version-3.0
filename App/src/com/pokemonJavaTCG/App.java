@@ -1,18 +1,15 @@
-//
-// Source code recreated from a .class file by IntelliJ IDEA
-// (powered by Fernflower decompiler)
-//
+
 
 package com.pokemonJavaTCG;
 
-import com.pokemonJavaTCG.model.battlesystem.ConsoleUI;
+import com.pokemonJavaTCG.view.console.ConsoleUI;
 import com.pokemonJavaTCG.view.VistaGui;
 import java.util.Scanner;
 
 public class App {
     public App() {
     }
-
+ 
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         System.out.println("Iniciando aplicación...");
