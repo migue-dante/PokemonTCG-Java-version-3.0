@@ -135,19 +135,19 @@ public final class PokemonCatalog {
 
     public static PokemonCard createRaichu() {
         ArrayList<Attack> attacks = new ArrayList<>();
-        attacks.add(createAttack("Rayo", Type.ELECTRIC, 3, 140));
+        attacks.add(createAttack("Trueno", Type.ELECTRIC, 2, 60));
         return withType(createPokemon("Raichu", 100, 1, attacks, false, 2, "Pikachu"), Type.ELECTRIC);
     }
 
     public static PokemonCard createCharmeleon() {
         ArrayList<Attack> attacks = new ArrayList<>();
-        attacks.add(createAttack("Garras de Fuego", Type.FIRE, 3, 60));
+        attacks.add(createAttack("Garra ígnea", Type.FIRE, 2, 50));
         return withType(createPokemon("Charmeleon", 90, 2, attacks, false, 2, "Charmander"), Type.FIRE);
     }
 
     public static PokemonCard createCharizard() {
         ArrayList<Attack> attacks = new ArrayList<>();
-        attacks.add(createAttack("Giro Fuego", Type.FIRE, 4, 150));
+        attacks.add(createAttack("Giro Fuego", Type.FIRE, 4, 120));
         return withType(createPokemon("Charizard", 150, 2, attacks, false, 3, "Charmeleon"), Type.FIRE);
     }
 
@@ -159,14 +159,14 @@ public final class PokemonCatalog {
 
     public static PokemonCard createBlastoise() {
         ArrayList<Attack> attacks = new ArrayList<>();
-        attacks.add(createAttack("Hidrobomba", Type.WATER, 3, 80));
+        attacks.add(createAttack("Hidrobomba", Type.WATER, 3, 100));
         return withType(createPokemon("Blastoise", 150, 3, attacks, false, 3, "Wartortle"), Type.WATER);
     }
 
     public static PokemonCard createWigglytuff() {
         ArrayList<Attack> attacks = new ArrayList<>();
-        attacks.add(createAttack("Vozarron", Type.COLORLESS, 2, 60));
-        return withType(createPokemon("Wigglytuff", 100, 1, attacks, false, 2, "Jigglypuff"), Type.COLORLESS);
+        attacks.add(createAttack("Bofetón", Type.COLORLESS, 2, 50));
+        return withType(createPokemon("Wigglytuff", 110, 2, attacks, false, 2, "Jigglypuff"), Type.COLORLESS);
     }
 
     public static PokemonCard createGyarados() {
