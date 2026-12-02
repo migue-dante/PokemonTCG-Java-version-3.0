@@ -29,10 +29,6 @@ public class Game {
         this.random = new Random();
     }
 
-    public void start() {
-        System.out.println("Nueva partida iniciada.");
-    }
-
     public Player flipCoinToStart() {
         if (playerOne == null || playerTwo == null) {
             return null;

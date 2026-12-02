@@ -1,0 +1,358 @@
+package com.pokemonJavaTCG.controller;
+
+import com.pokemonJavaTCG.model.battlesystem.Deck;
+import com.pokemonJavaTCG.model.battlesystem.DeckFactory;
+import com.pokemonJavaTCG.model.battlesystem.Game;
+import com.pokemonJavaTCG.model.battlesystem.Hand;
+import com.pokemonJavaTCG.model.battlesystem.Player;
+import com.pokemonJavaTCG.model.cards.AbstractCard;
+import com.pokemonJavaTCG.model.cards.Attack;
+import com.pokemonJavaTCG.model.cards.PokemonCard;
+import com.pokemonJavaTCG.model.cards.Type;
+import com.pokemonJavaTCG.view.GameView;
+import java.util.ArrayList;
+
+public class GameController {
+
+    private final GameView view;
+    private Game game;
+
+    public GameController(GameView view) {
+        this.view = view;
+    }
+
+    public void start() {
+        view.start(this);
+    }
+
+    // Crear partida
+    public void startMatch(String playerOneName, String playerOneDeck, String playerTwoName, String playerTwoDeck) {
+        Player playerOne = createPlayer(playerOneName, playerOneDeck);
+        Player playerTwo = createPlayer(playerTwoName, playerTwoDeck);
+        game = new Game(playerOne, playerTwo);
+
+        Player starter = game.flipCoinToStart();
+        game.setCurrentPlayer(starter);
+        view.showCoinResult(starter.getName());
+    }
+
+    // Manos y campo inicial
+    public void setupField() {
+        if (game == null) {
+            return;
+        }
+        if (!game.prepareInitialHands()) {
+            view.showError("No se pudieron repartir las manos iniciales.");
+            return;
+        }
+
+        Player playerOne = game.getPlayerOne();
+        Player playerTwo = game.getPlayerTwo();
+        view.showEvent("Empieza la partida: " + playerOne.getName() + " contra " + playerTwo.getName() + ".");
+        chooseInitialField(playerOne);
+        chooseInitialField(playerTwo);
+        view.showEvent(game.getCurrentPlayer().getName() + " ganó la moneda y juega primero.");
+        beginTurn();
+    }
+
+    public boolean attachEnergy(PokemonCard pokemon) {
+        if (!isPlaying()) {
+            return false;
+        }
+        Player current = game.getCurrentPlayer();
+        String error = current.getAttachEnergyError(pokemon);
+        if (error != null) {
+            view.showError(error);
+            return false;
+        }
+
+        current.attachEnergy(pokemon);
+        view.showEvent(current.getName() + " adjunta una energía a " + pokemon.getName() + ".");
+        view.showState(game);
+        return true;
+    }
+
+    public boolean placeOnBench(PokemonCard pokemon) {
+        if (!isPlaying()) {
+            return false;
+        }
+        Player current = game.getCurrentPlayer();
+        String error = current.getPlaceOnBenchError(pokemon);
+        if (error != null) {
+            view.showError(error);
+            return false;
+        }
+
+        current.placeOnBench(pokemon);
+        view.showEvent(current.getName() + " pone a " + pokemon.getName() + " en la banca.");
+        view.showState(game);
+        return true;
+    }
+
+    public boolean playCard(AbstractCard card) {
+        if (!isPlaying()) {
+            return false;
+        }
+        Player current = game.getCurrentPlayer();
+        String error = current.getPlayCardError(card);
+        if (error != null) {
+            view.showError(error);
+            return false;
+        }
+
+        // Misty pide objetivo
+        PokemonCard target = null;
+        if ("Misty".equals(card.getName())) {
+            ArrayList<PokemonCard> waterPokemon = getWaterPokemonInPlay(current);
+            if (waterPokemon.isEmpty()) {
+                view.showError("No tienes Pokémon de Agua en juego para usar Misty.");
+                return false;
+            }
+            target = view.choosePokemon("¿A qué Pokémon de Agua le das la energía?", waterPokemon, true);
+            if (target == null) {
+                return false;
+            }
+        }
+
+        if (!current.playPlayableCard(card, game, target)) {
+            view.showError(card.getName() + " no tuvo efecto en este momento.");
+            return false;
+        }
+        view.showEvent(current.getName() + " juega " + card.getName() + ".");
+        view.showState(game);
+        return true;
+    }
+
+    public boolean retreat() {
+        if (!isPlaying()) {
+            return false;
+        }
+        Player current = game.getCurrentPlayer();
+        PokemonCard active = current.getActivePokemon();
+        if (active == null || current.getBank().isEmpty()) {
+            view.showError(current.getRetreatError(null));
+            return false;
+        }
+
+        PokemonCard replacement = view.choosePokemon("¿Qué Pokémon de la banca reemplaza a " + active.getName()
+                + "? (costo: " + current.getActiveRetreatCost() + " energía)",
+                new ArrayList<>(current.getBank()), true);
+        if (replacement == null) {
+            return false;
+        }
+        String error = current.getRetreatError(replacement);
+        if (error != null) {
+            view.showError(error);
+            return false;
+        }
+
+        current.retreatActive(replacement);
+        view.showEvent(current.getName() + " retira a " + active.getName() + " y entra " + replacement.getName() + ".");
+        view.showState(game);
+        return true;
+    }
+
+    public boolean attack() {
+        if (!isPlaying()) {
+            return false;
+        }
+        Player current = game.getCurrentPlayer();
+        Player opponent = game.getOpponentOf(current);
+        PokemonCard attacker = current.getActivePokemon();
+        if (attacker == null) {
+            view.showError(current.getAttackError(opponent, null));
+            return false;
+        }
+
+        Attack attack = view.chooseAttack(attacker);
+        if (attack == null) {
+            return false;
+        }
+        String error = current.getAttackError(opponent, attack);
+        if (error != null) {
+            view.showError(error);
+            return false;
+        }
+
+        PokemonCard defender = opponent.getActivePokemon();
+        int damage = current.getAttackDamage(opponent, attack);
+        int pointsBefore = current.getPrizePoints();
+        current.attackOpponent(opponent, attack);
+
+        // Armar resultado
+        String result = attacker.getName() + " usó " + attack.getName() + " y le hizo " + damage
+                + " de daño a " + defender.getName() + ".";
+        if (damage > attack.getBaseDamage()) {
+            result += "\n¡Es débil a este tipo: +" + (damage - attack.getBaseDamage()) + " de daño!";
+        }
+        if (defender.isDefeated()) {
+            int pointsWon = current.getPrizePoints() - pointsBefore;
+            result += "\n" + defender.getName() + " fue derrotado. " + current.getName() + " gana "
+                    + pointsWon + " punto(s) de premio.";
+        }
+        view.showMessage(result);
+        view.showState(game);
+
+        if (finishIfOver()) {
+            return true;
+        }
+        if (opponent.getActivePokemon() == null) {
+            promoteAfterKnockout(opponent);
+            view.showState(game);
+        }
+        return true;
+    }
+
+    public boolean evolve(PokemonCard target) {
+        if (!isPlaying()) {
+            return false;
+        }
+        Player current = game.getCurrentPlayer();
+        if (target == null) {
+            view.showError("Elige uno de tus Pokémon para evolucionarlo.");
+            return false;
+        }
+        PokemonCard evolution = findEvolutionInHand(current, target);
+        if (evolution == null) {
+            view.showError("No tienes en la mano una evolución de " + target.getName() + ".");
+            return false;
+        }
+        String error = current.getEvolveError(evolution, target);
+        if (error != null) {
+            view.showError(error);
+            return false;
+        }
+
+        current.evolvePokemon(evolution, target);
+        view.showEvent(target.getName() + " evolucionó a " + evolution.getName() + ".");
+        view.showState(game);
+        return true;
+    }
+
+    public void endTurn() {
+        if (!isPlaying()) {
+            return;
+        }
+        Player current = game.getCurrentPlayer();
+        if (current.getActivePokemon() == null) {
+            view.showError("No puedes pasar el turno sin un Pokémon activo.");
+            return;
+        }
+
+        view.showEvent(current.getName() + " pasó el turno.");
+        game.endTurn();
+        beginTurn();
+    }
+
+    // Inicio de turno
+    private void beginTurn() {
+        view.showTurnChange(game.getCurrentPlayer().getName());
+        if (!game.startTurn()) {
+            finishIfOver();
+            return;
+        }
+        view.showEvent("Turno " + game.getTurnNumber() + ": " + game.getCurrentPlayer().getName()
+                + " roba una carta.");
+        view.showState(game);
+    }
+
+    private void chooseInitialField(Player player) {
+        view.showPreparation(player.getName());
+
+        PokemonCard active = null;
+        while (active == null) {
+            active = view.choosePokemon(player.getName() + ", elige tu Pokémon activo:",
+                    player.getHand().getBasicPokemonCards(), false);
+        }
+        player.selectInitialActivePokemon(active);
+
+        // Banca opcional
+        while (player.getBank().size() < 2 && !player.getHand().getBasicPokemonCards().isEmpty()) {
+            PokemonCard benchPokemon = view.choosePokemon(player.getName()
+                    + ", ¿quieres poner un Pokémon en la banca?", player.getHand().getBasicPokemonCards(), true);
+            if (benchPokemon == null) {
+                break;
+            }
+            player.placeOnBench(benchPokemon);
+        }
+    }
+
+    private void promoteAfterKnockout(Player player) {
+        PokemonCard newActive = null;
+        while (newActive == null) {
+            newActive = view.choosePokemon(player.getName() + ", elige tu nuevo Pokémon activo:",
+                    new ArrayList<>(player.getBank()), false);
+        }
+        player.promotePokemon(newActive);
+        view.showEvent(player.getName() + " sube a " + newActive.getName() + " como Pokémon activo.");
+    }
+
+    // Revisar ganador
+    private boolean finishIfOver() {
+        if (!game.checkWinner()) {
+            return false;
+        }
+        Player winner = game.getWinner();
+        Player loser = game.getOpponentOf(winner);
+        view.showState(game);
+        view.announceWinner(winner.getName(), getVictoryText(winner, loser));
+        return true;
+    }
+
+    private String getVictoryText(Player winner, Player loser) {
+        switch (game.getVictoryReason()) {
+            case PRIZE_POINTS:
+                return winner.getName() + " consiguió 3 puntos de premio.";
+            case NO_POKEMON_IN_PLAY:
+                return loser.getName() + " se quedó sin Pokémon en juego.";
+            case EMPTY_DECK:
+                return loser.getName() + " no pudo robar carta porque su mazo está vacío.";
+            default:
+                return "";
+        }
+    }
+
+    private boolean isPlaying() {
+        return game != null && game.getCurrentPlayer() != null && !game.isFinished();
+    }
+
+    private Player createPlayer(String name, String deckName) {
+        return new Player(name, createDeck(deckName), new Hand(), new ArrayList<>(), null, (byte) 0, (byte) 0);
+    }
+
+    private Deck createDeck(String deckName) {
+        if ("Agua".equals(deckName)) {
+            return DeckFactory.createWaterDeck();
+        }
+        if ("Eléctrico".equals(deckName)) {
+            return DeckFactory.createElectricDeck();
+        }
+        if ("Psíquico".equals(deckName)) {
+            return DeckFactory.createPsychicDeck();
+        }
+        return DeckFactory.createFireDeck();
+    }
+
+    private ArrayList<PokemonCard> getWaterPokemonInPlay(Player player) {
+        ArrayList<PokemonCard> waterPokemon = new ArrayList<>();
+        if (player.getActivePokemon() != null && player.getActivePokemon().getType() == Type.WATER) {
+            waterPokemon.add(player.getActivePokemon());
+        }
+        for (PokemonCard pokemon : player.getBank()) {
+            if (pokemon.getType() == Type.WATER) {
+                waterPokemon.add(pokemon);
+            }
+        }
+        return waterPokemon;
+    }
+
+    private PokemonCard findEvolutionInHand(Player player, PokemonCard target) {
+        for (AbstractCard card : player.getHand().getCards()) {
+            if (card instanceof PokemonCard
+                    && target.getName().equals(((PokemonCard) card).getEvolvesFrom())) {
+                return (PokemonCard) card;
+            }
+        }
+        return null;
+    }
+}
