@@ -34,14 +34,20 @@ public class PrincipalWindows extends JFrame {
     private JPanel panelExit;
     private JPanel panelSettings;
     private JPanel topBar;
+    private GuiView view;
 
-    public PrincipalWindows() {
+    public PrincipalWindows(GuiView view) {
+        this.view = view;
         this.initComponents();
+    }
+
+    public JPanel getContainer() {
+        return this.container;
     }
 
     private void initComponents() {
         this.container = new JPanel();
-        this.mainMenu = new MainMenu();
+        this.mainMenu = new MainMenu(this.view);
         this.topBar = new JPanel();
         this.panelSettings = new JPanel();
         this.labelSettings = new JLabel();
