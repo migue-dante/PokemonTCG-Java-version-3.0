@@ -1,5 +1,6 @@
 package com.pokemonJavaTCG.view.panels;
 
+import com.pokemonJavaTCG.controller.GameController;
 import com.pokemonJavaTCG.util.ResourceManager;
 import com.pokemonJavaTCG.view.ThemeManager;
 import com.pokemonJavaTCG.view.audio.BackgroundMusic;
@@ -25,11 +26,11 @@ import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
 import javax.swing.SwingConstants;
-import com.pokemonJavaTCG.model.battlesystem.Deck;
-import com.pokemonJavaTCG.model.battlesystem.DeckFactory;
 import com.pokemonJavaTCG.model.battlesystem.Game;
 import com.pokemonJavaTCG.model.battlesystem.Hand;
 import com.pokemonJavaTCG.model.battlesystem.Player;
@@ -37,7 +38,6 @@ import com.pokemonJavaTCG.model.cards.AbstractCard;
 import com.pokemonJavaTCG.model.cards.Attack;
 import com.pokemonJavaTCG.model.cards.PokemonCard;
 import com.pokemonJavaTCG.model.cards.TrainerCard;
-import com.pokemonJavaTCG.model.cards.Type;
 
 public class GameWindows extends JPanel {
 
@@ -56,13 +56,13 @@ public class GameWindows extends JPanel {
     private static final String MODE_ENERGY = "ENERGY";
     private static final String MODE_EVOLVE = "EVOLVE";
     private static final String MODE_PLACE_BENCH = "PLACE_BENCH";
-    private static final String MODE_USE_POTION = "USE_POTION";
 
     // Componentes visuales
     private Image backgroundImage;
     private JLabel playerTwoScoreLabel;
     private JLabel playerOneScoreLabel;
     private JLabel turnLabel;
+    private JTextArea eventLogArea;
 
     private PokemonSlotPanel playerTwoActiveSlot;
     private PokemonSlotPanel playerTwoBenchSlotOne;
@@ -86,8 +86,10 @@ public class GameWindows extends JPanel {
     private String playerTwoDeck;
     private int playerOnePoints = 0;
     private int playerTwoPoints = 0;
+    private int playerOneDeckCount = 0;
+    private int playerTwoDeckCount = 0;
     private boolean gameFinished;
-    private int currentPlayer;
+    private int currentPlayer = 1;
     private boolean fieldEnergyAvailable = true;
     private String currentFieldEnergy = "Fire";
 
@@ -95,33 +97,25 @@ public class GameWindows extends JPanel {
     private List<VisualCardData> playerTwoHand = new ArrayList<>();
     private PokemonCard[] playerOneBenchOrder = new PokemonCard[2];
     private PokemonCard[] playerTwoBenchOrder = new PokemonCard[2];
+    private int pendingBenchSlot = -1;
 
     private String currentMode = MODE_NONE;
     private int selectedCardIndex = -1;
     private JLabel selectedCardLabel = null;
     private PokemonCard selectedBenchPokemon = null;
-    private AbstractCard selectedPotionCard = null;
 
-    // Modelo del juego
+    // Solo se lee el modelo
+    private final GameController controller;
     private Game game;
-    private Player playerOne;
-    private Player playerTwo;
-    private boolean playerOneStarts;
 
-    public GameWindows(String playerOneName, String playerOneDeck, String playerTwoName, String playerTwoDeck, boolean playerOneStarts) {
+    public GameWindows(GameController controller, String playerOneName, String playerOneDeck,
+            String playerTwoName, String playerTwoDeck) {
+        this.controller = controller;
         this.playerOneName = playerOneName;
         this.playerOneDeck = playerOneDeck;
         this.playerTwoName = playerTwoName;
         this.playerTwoDeck = playerTwoDeck;
-        this.playerOneStarts = playerOneStarts;
-
-        if (playerOneStarts) {
-            this.currentPlayer = 1;
-            this.currentFieldEnergy = mapDeckToEnergy(playerOneDeck);
-        } else {
-            this.currentPlayer = 2;
-            this.currentFieldEnergy = mapDeckToEnergy(playerTwoDeck);
-        }
+        this.currentFieldEnergy = mapDeckToEnergy(playerOneDeck);
 
         loadBackground();
         initComponents();
@@ -129,87 +123,19 @@ public class GameWindows extends JPanel {
     }
 
     // =========================================================
-    // INICIALIZACIÓN DE PARTIDA Y SINCRONIZACIÓN CON MODELO
+    // ACTUALIZACIÓN DESDE EL CONTROLADOR
     // =========================================================
 
-    public void startMatch() {
-        setupMatch(playerOneStarts);
-        refreshBoardFromGame();
-    }
-
-    private void setupMatch(boolean playerOneStarts) {
-        playerOne = new Player(playerOneName, createDeckFromName(playerOneDeck), new Hand(),
-                new ArrayList<>(), null, (byte) 0, (byte) 0);
-        playerTwo = new Player(playerTwoName, createDeckFromName(playerTwoDeck), new Hand(),
-                new ArrayList<>(), null, (byte) 0, (byte) 0);
-        game = new Game(playerOne, playerTwo);
-
-        if (!game.prepareInitialHands()) {
-            showWarning("No se pudieron repartir las manos iniciales.");
-            return;
-        }
-
-        chooseInitialField(playerOne, playerOneBenchOrder);
-        chooseInitialField(playerTwo, playerTwoBenchOrder);
-
-        if (playerOneStarts) {
-            game.setCurrentPlayer(playerOne);
-        } else {
-            game.setCurrentPlayer(playerTwo);
-        }
-        game.startTurn();
-    }
-
-    private Deck createDeckFromName(String deckName) {
-        if (deckName == null) {
-            return null;
-        }
-        if (deckName.equals("Fuego")) {
-            return DeckFactory.createFireDeck();
-        }
-        if (deckName.equals("Agua")) {
-            return DeckFactory.createWaterDeck();
-        }
-        if (deckName.equals("Eléctrico")) {
-            return DeckFactory.createElectricDeck();
-        }
-        if (deckName.equals("Psíquico")) {
-            return DeckFactory.createPsychicDeck();
-        }
-        return null;
-    }
-
-    private void chooseInitialField(Player player, PokemonCard[] benchOrder) {
-        dialogs.showPreparation(player.getName());
-
-        PokemonCard active = null;
-        while (active == null) {
-            active = dialogs.chooseBasicPokemon(player.getHand().getBasicPokemonCards(),
-                    player.getName(), "Elige tu Pokémon activo:", false);
-        }
-        player.selectInitialActivePokemon(active);
-
-        int slotIndex = 0;
-        while (player.getBank().size() < 2 && !player.getHand().getBasicPokemonCards().isEmpty()) {
-            PokemonCard benchPokemon = dialogs.chooseBasicPokemon(player.getHand().getBasicPokemonCards(),
-                    player.getName(), "¿Quieres poner un Pokémon en la banca?", true);
-            if (benchPokemon == null) {
-                break;
-            }
-            player.placeOnBench(benchPokemon);
-            benchOrder[slotIndex] = benchPokemon;
-            slotIndex++;
-        }
-    }
-
-    private void refreshBoardFromGame() {
+    public void refresh(Game game) {
+        this.game = game;
         if (game == null || game.getCurrentPlayer() == null) {
             return;
         }
-        loadPlayerField(1, playerOne, playerOneDeck, playerOneBenchOrder);
-        loadPlayerField(2, playerTwo, playerTwoDeck, playerTwoBenchOrder);
+        loadPlayerField(1, game.getPlayerOne(), playerOneDeck, playerOneBenchOrder);
+        loadPlayerField(2, game.getPlayerTwo(), playerTwoDeck, playerTwoBenchOrder);
+        pendingBenchSlot = -1;
 
-        if (game.getCurrentPlayer() == playerOne) {
+        if (game.getCurrentPlayer() == game.getPlayerOne()) {
             currentPlayer = 1;
         } else {
             currentPlayer = 2;
@@ -228,24 +154,38 @@ public class GameWindows extends JPanel {
         setPokemonSlot(playerNumber, 1, toVisualPokemon(benchOrder[0], energyType));
         setPokemonSlot(playerNumber, 2, toVisualPokemon(benchOrder[1], energyType));
         setPlayerHand(playerNumber, toVisualHand(player.getHand()));
+        if (playerNumber == 1) {
+            playerOneDeckCount = player.getDeck().size();
+        } else {
+            playerTwoDeckCount = player.getDeck().size();
+        }
         setPlayerPoints(playerNumber, player.getPrizePoints());
     }
 
+    // Ubicar banca en pantalla
     private void syncBenchSlots(ArrayList<PokemonCard> bank, PokemonCard[] benchOrder) {
+        List<Integer> freedSlots = new ArrayList<>();
         for (int i = 0; i < benchOrder.length; i++) {
             if (benchOrder[i] != null && !bank.contains(benchOrder[i])) {
                 benchOrder[i] = null;
+                freedSlots.add(i);
             }
         }
-        for (int i = 0; i < bank.size(); i++) {
-            PokemonCard pokemon = bank.get(i);
-            if (benchOrder[0] != pokemon && benchOrder[1] != pokemon) {
-                if (benchOrder[0] == null) {
-                    benchOrder[0] = pokemon;
-                } else if (benchOrder[1] == null) {
-                    benchOrder[1] = pokemon;
-                }
+        for (PokemonCard pokemon : bank) {
+            if (benchOrder[0] == pokemon || benchOrder[1] == pokemon) {
+                continue;
             }
+            int slot;
+            if (!freedSlots.isEmpty()) {
+                slot = freedSlots.remove(0);
+            } else if (pendingBenchSlot >= 0 && benchOrder[pendingBenchSlot] == null) {
+                slot = pendingBenchSlot;
+            } else if (benchOrder[0] == null) {
+                slot = 0;
+            } else {
+                slot = 1;
+            }
+            benchOrder[slot] = pokemon;
         }
     }
 
@@ -269,7 +209,18 @@ public class GameWindows extends JPanel {
         data.energyType = energyType;
         data.energyDisplayName = getEnergyDisplayName(energyType);
         data.energyCount = pokemon.getAttachedEnergy();
+        data.stage = getStageName(pokemon);
         return data;
+    }
+
+    private String getStageName(PokemonCard pokemon) {
+        if (pokemon.getPhase() == 2) {
+            return "Fase 1";
+        }
+        if (pokemon.getPhase() == 3) {
+            return "Fase 2";
+        }
+        return "Básico";
     }
 
     private List<VisualCardData> toVisualHand(Hand hand) {
@@ -427,6 +378,27 @@ public class GameWindows extends JPanel {
         playerOneBenchSlotTwo = createPokemonSlot(1, 2, 627, 165, 158, 84);
         addFieldLabel("Pokémon en banca", 644, 253, 124);
 
+        // Registro de eventos
+        RoundedPanel eventLogPanel = new RoundedPanel(20, CARD_COLOR);
+        eventLogPanel.setLayout(null);
+        eventLogPanel.setBounds(188, 252, 424, 100);
+        add(eventLogPanel);
+
+        eventLogArea = new JTextArea();
+        eventLogArea.setEditable(false);
+        eventLogArea.setLineWrap(true);
+        eventLogArea.setWrapStyleWord(true);
+        eventLogArea.setFont(new Font("SansSerif", Font.PLAIN, 11));
+        eventLogArea.setOpaque(false);
+
+        JScrollPane eventLogScroll = new JScrollPane(eventLogArea);
+        eventLogScroll.setOpaque(false);
+        eventLogScroll.getViewport().setOpaque(false);
+        eventLogScroll.setBorder(null);
+        eventLogScroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        eventLogScroll.setBounds(10, 6, 406, 88);
+        eventLogPanel.add(eventLogScroll);
+
         // Mano desplazable
         addFieldLabel("Mano", 15, 336, 75);
 
@@ -504,7 +476,7 @@ public class GameWindows extends JPanel {
     }
 
     // =========================================================
-    // EVENTOS DE BOTONES Y ACCIONES DE COMBATE
+    // EVENTOS DE BOTONES: TODO VA AL CONTROLADOR
     // =========================================================
 
     private void configureButtonActions() {
@@ -512,12 +484,6 @@ public class GameWindows extends JPanel {
             @Override
             public void actionPerformed(ActionEvent e) {
                 if (game == null || gameFinished) return;
-                Player current = game.getCurrentPlayer();
-                String error = current.getAttachEnergyError(current.getActivePokemon());
-                if (error != null && current.getAvailableEnergy() <= 0) {
-                    showWarning(error);
-                    return;
-                }
                 toggleActionMode(MODE_ENERGY, energyButton);
             }
         });
@@ -538,7 +504,7 @@ public class GameWindows extends JPanel {
             public void actionPerformed(ActionEvent e) {
                 if (game == null || gameFinished) return;
                 clearSelection();
-                retreatActivePokemon();
+                controller.retreat();
             }
         });
 
@@ -547,7 +513,7 @@ public class GameWindows extends JPanel {
             public void actionPerformed(ActionEvent e) {
                 if (game == null || gameFinished) return;
                 clearSelection();
-                attackWithActivePokemon();
+                controller.attack();
             }
         });
 
@@ -555,99 +521,10 @@ public class GameWindows extends JPanel {
             @Override
             public void actionPerformed(ActionEvent e) {
                 if (game == null || gameFinished) return;
-                if (game.getCurrentPlayer().getActivePokemon() == null) {
-                    showWarning("El juego no puede seguir si tu puesto activo está vacío.");
-                    return;
-                }
-
                 clearSelection();
-                game.endTurn();
-                boolean turnStarted = game.startTurn();
-                refreshBoardFromGame();
-
-                if (!turnStarted && game.isFinished() && game.getWinner() != null) {
-                    finishGame(game.getWinner().getName());
-                }
+                controller.endTurn();
             }
         });
-    }
-
-    private void attackWithActivePokemon() {
-        Player current = game.getCurrentPlayer();
-        Player opponent = game.getOpponentOf(current);
-        PokemonCard attacker = current.getActivePokemon();
-        if (attacker == null || attacker.getAttacks().isEmpty()) {
-            showWarning(current.getAttackError(opponent, null));
-            return;
-        }
-
-        Attack attack = dialogs.chooseAttack(attacker);
-        if (attack == null) {
-            return;
-        }
-        String error = current.getAttackError(opponent, attack);
-        if (error != null) {
-            showWarning(error);
-            return;
-        }
-
-        AudioManager.getInstance().playEffect(attacker.getAudioPath());
-
-        PokemonCard defender = opponent.getActivePokemon();
-        int damage = current.getAttackDamage(opponent, attack);
-        int pointsBefore = current.getPrizePoints();
-        current.attackOpponent(opponent, attack);
-
-        String result = attacker.getName() + " usó " + attack.getName() + " y le hizo " + damage + " de daño a " + defender.getName() + ".";
-        if (damage > attack.getBaseDamage()) {
-            result += "\n¡Es débil a este tipo: +" + (damage - attack.getBaseDamage()) + " de daño!";
-        }
-        if (defender.isDefeated()) {
-            int pointsWon = current.getPrizePoints() - pointsBefore;
-            result += "\n" + defender.getName() + " fue derrotado. " + current.getName() + " gana " + pointsWon + " punto(s) de premio.";
-        }
-        dialogs.showAttackResult(result);
-
-        refreshBoardFromGame();
-        if (game.checkWinner()) {
-            finishGame(game.getWinner().getName());
-            return;
-        }
-        if (opponent.getActivePokemon() == null) {
-            promoteFromBench(opponent);
-            refreshBoardFromGame();
-        }
-    }
-
-    private void promoteFromBench(Player player) {
-        ArrayList<PokemonCard> bench = player.getBank();
-        if (bench.isEmpty()) {
-            return;
-        }
-        player.promotePokemon(dialogs.chooseNewActivePokemon(player.getName(), bench));
-    }
-
-    private void retreatActivePokemon() {
-        Player current = game.getCurrentPlayer();
-        ArrayList<PokemonCard> bench = current.getBank();
-        if (bench.isEmpty()) {
-            showWarning(current.getRetreatError(null));
-            return;
-        }
-
-        PokemonCard replacement = dialogs.chooseRetreatPokemon(current.getActivePokemon().getName(),
-                current.getActiveRetreatCost(), bench);
-        if (replacement == null) {
-            return;
-        }
-
-        String error = current.getRetreatError(replacement);
-        if (error != null) {
-            showWarning(error);
-            return;
-        }
-        current.retreatActive(replacement);
-        refreshBoardFromGame();
     }
 
     // =========================================================
@@ -658,24 +535,24 @@ public class GameWindows extends JPanel {
         if (game == null || gameFinished) {
             return;
         }
-        Player current = game.getCurrentPlayer();
-        boolean isAlly = (slot.getOwner() == currentPlayer);
         PokemonCard pokemon = getPokemonInSlot(slot);
 
         if (currentMode.equals(MODE_PLACE_BENCH)) {
-            handlePlaceBenchClick(current, slot, isAlly, pokemon);
-            return;
-        }
-        if (currentMode.equals(MODE_USE_POTION)) {
-            handleUsePotionClick(current, isAlly, pokemon);
+            handlePlaceBenchClick(slot, pokemon);
             return;
         }
         if (currentMode.equals(MODE_ENERGY)) {
-            handleAttachEnergyClick(current, isAlly, pokemon);
+            clearSelection();
+            controller.attachEnergy(pokemon);
             return;
         }
         if (currentMode.equals(MODE_EVOLVE)) {
-            handleEvolveClick(current, slot, isAlly, pokemon);
+            clearSelection();
+            if (controller.evolve(pokemon)) {
+                PokemonCard evolution = getPokemonInSlot(slot);
+                AudioManager.getInstance().playEffect(evolution.getAudioPath());
+                dialogs.showEvolution(pokemon.getName(), evolution.getName());
+            }
             return;
         }
 
@@ -684,8 +561,8 @@ public class GameWindows extends JPanel {
         }
     }
 
-    private void handlePlaceBenchClick(Player current, PokemonSlotPanel slot, boolean isAlly, PokemonCard occupyingPokemon) {
-        if (!isAlly) {
+    private void handlePlaceBenchClick(PokemonSlotPanel slot, PokemonCard occupyingPokemon) {
+        if (slot.getOwner() != currentPlayer) {
             showWarning("No puedes colocar Pokémon en el campo rival.");
             return;
         }
@@ -698,102 +575,20 @@ public class GameWindows extends JPanel {
             return;
         }
 
-        String error = current.getPlaceOnBenchError(selectedBenchPokemon);
-        if (error != null) {
-            showWarning(error);
-            clearSelection();
-            return;
+        PokemonCard pokemon = selectedBenchPokemon;
+        clearSelection();
+        pendingBenchSlot = slot.getSlotType() - 1;
+        if (controller.placeOnBench(pokemon)) {
+            AudioManager.getInstance().playEffect(pokemon.getAudioPath());
         }
-
-        current.placeOnBench(selectedBenchPokemon);
-        PokemonCard[] benchOrder = getCurrentBenchOrder();
-        benchOrder[slot.getSlotType() - 1] = selectedBenchPokemon;
-        AudioManager.getInstance().playEffect(selectedBenchPokemon.getAudioPath());
-        refreshBoardFromGame();
-    }
-
-    private void handleUsePotionClick(Player current, boolean isAlly, PokemonCard pokemon) {
-        if (!isAlly) {
-            showWarning("No puedes curar a un Pokémon enemigo. Elige uno de tu equipo o toca la Poción para cancelar.");
-            return;
-        }
-        if (pokemon == null) {
-            showWarning("No hay ningún Pokémon en este espacio.");
-            return;
-        }
-        if (pokemon.getHealthPoints() >= pokemon.getMaxHealthPoints()) {
-            showWarning(pokemon.getName() + " ya tiene todos sus PS (" + pokemon.getHealthPoints() + "/"
-                    + pokemon.getMaxHealthPoints() + "). Elige otro Pokémon o toca la Poción para cancelar.");
-            return;
-        }
-
-        String error = current.getPlayCardError(selectedPotionCard);
-        if (error != null) {
-            showWarning(error);
-            clearSelection();
-            return;
-        }
-
-        if (!current.playPlayableCard(selectedPotionCard, game, pokemon)) {
-            showWarning(selectedPotionCard.getName() + " no tuvo efecto en este momento.");
-        }
-        refreshBoardFromGame();
-    }
-
-    private void handleAttachEnergyClick(Player current, boolean isAlly, PokemonCard pokemon) {
-        if (!isAlly || pokemon == null) {
-            showWarning("Elige uno de tus Pokémon para adjuntarle la energía.");
-            return;
-        }
-        String error = current.getAttachEnergyError(pokemon);
-        if (error != null) {
-            showWarning(error);
-        } else {
-            current.attachEnergy(pokemon);
-        }
-        refreshBoardFromGame();
-    }
-
-    private void handleEvolveClick(Player current, PokemonSlotPanel slot, boolean isAlly, PokemonCard pokemon) {
-        if (!isAlly || pokemon == null) {
-            showWarning("Elige uno de tus Pokémon para evolucionarlo.");
-            return;
-        }
-
-        PokemonCard evolution = null;
-        for (AbstractCard card : current.getHand().getCards()) {
-            if (card instanceof PokemonCard && pokemon.getName().equals(((PokemonCard) card).getEvolvesFrom())) {
-                evolution = (PokemonCard) card;
-                break;
-            }
-        }
-        if (evolution == null) {
-            showWarning("No tienes en la mano una evolución de " + pokemon.getName() + ".");
-            clearSelection();
-            return;
-        }
-
-        String error = current.getEvolveError(evolution, pokemon);
-        if (error != null) {
-            showWarning(error);
-        } else {
-            current.evolvePokemon(evolution, pokemon);
-            if (slot.getSlotType() > 0) {
-                PokemonCard[] benchOrder = getCurrentBenchOrder();
-                benchOrder[slot.getSlotType() - 1] = evolution;
-            }
-            AudioManager.getInstance().playEffect(evolution.getAudioPath());
-            dialogs.showEvolution(pokemon.getName(), evolution.getName());
-        }
-        refreshBoardFromGame();
+        pendingBenchSlot = -1;
     }
 
     private void handleHandCardClick(int index, JLabel cardLabel) {
         if (game == null || gameFinished) {
             return;
         }
-        Player current = game.getCurrentPlayer();
-        AbstractCard card = current.getHand().getCard(index);
+        AbstractCard card = game.getCurrentPlayer().getHand().getCard(index);
         if (card == null) {
             return;
         }
@@ -816,12 +611,6 @@ public class GameWindows extends JPanel {
                 return;
             }
 
-            String error = current.getPlaceOnBenchError(pokemon);
-            if (error != null) {
-                showWarning(error);
-                return;
-            }
-
             currentMode = MODE_PLACE_BENCH;
             selectedCardIndex = index;
             selectedBenchPokemon = pokemon;
@@ -830,73 +619,11 @@ public class GameWindows extends JPanel {
             return;
         }
 
-        // Selección de Poción para curar a un aliado específico
-        if (card.getName().equals("Pocion") || card.getName().equals("Poción")) {
-            if (currentMode.equals(MODE_USE_POTION) && selectedCardIndex == index) {
-                clearSelection();
-                return;
-            }
-
-            clearSelection();
-            if (!dialogs.confirmPotion(card.getName())) {
-                return;
-            }
-
-            String error = current.getPlayCardError(card);
-            if (error != null) {
-                showWarning(error);
-                return;
-            }
-
-            currentMode = MODE_USE_POTION;
-            selectedCardIndex = index;
-            selectedPotionCard = card;
-            selectedCardLabel = cardLabel;
-            cardLabel.setBorder(BorderFactory.createLineBorder(SELECTION_BORDER_COLOR, 3));
-            return;
-        }
-
-        // Resto de cartas de entrenador u objetos
+        // Cartas de entrenador u objeto
         clearSelection();
-        if (!dialogs.confirmCard(card.getName())) {
-            return;
+        if (dialogs.confirmCard(card.getName())) {
+            controller.playCard(card);
         }
-        String error = current.getPlayCardError(card);
-        if (error != null) {
-            showWarning(error);
-            return;
-        }
-
-        PokemonCard target = null;
-        if ("Misty".equals(card.getName())) {
-            target = chooseWaterPokemon(current);
-            if (target == null) {
-                return;
-            }
-        }
-
-        if (!current.playPlayableCard(card, game, target)) {
-            showWarning(card.getName() + " no tuvo efecto en este momento.");
-        }
-        refreshBoardFromGame();
-    }
-
-    private PokemonCard chooseWaterPokemon(Player player) {
-        ArrayList<PokemonCard> waterPokemon = new ArrayList<>();
-        if (player.getActivePokemon() != null && player.getActivePokemon().getType() == Type.WATER) {
-            waterPokemon.add(player.getActivePokemon());
-        }
-        for (PokemonCard pokemon : player.getBank()) {
-            if (pokemon.getType() == Type.WATER) {
-                waterPokemon.add(pokemon);
-            }
-        }
-        if (waterPokemon.isEmpty()) {
-            showWarning("No tienes Pokémon de Agua en juego para usar Misty.");
-            return null;
-        }
-
-        return dialogs.chooseWaterPokemon(waterPokemon);
     }
 
     // =========================================================
@@ -917,7 +644,6 @@ public class GameWindows extends JPanel {
         currentMode = MODE_NONE;
         selectedCardIndex = -1;
         selectedBenchPokemon = null;
-        selectedPotionCard = null;
         if (selectedCardLabel != null) {
             selectedCardLabel.setBorder(null);
             selectedCardLabel = null;
@@ -928,7 +654,11 @@ public class GameWindows extends JPanel {
     }
 
     private void updateTurnVisualState() {
-        turnLabel.setText("Turno: " + getCurrentPlayerName());
+        if (game != null && game.getTurnNumber() > 0) {
+            turnLabel.setText("Turno " + game.getTurnNumber() + ": " + getCurrentPlayerName());
+        } else {
+            turnLabel.setText("Turno: " + getCurrentPlayerName());
+        }
         updateFieldEnergyIcon();
         refreshHandVisual();
     }
@@ -949,11 +679,28 @@ public class GameWindows extends JPanel {
     }
 
     private void updateScoreMarkers() {
-        playerOneScoreLabel.setText(playerOneName + ": " + playerOnePoints + "/3");
-        playerTwoScoreLabel.setText(playerTwoName + ": " + playerTwoPoints + "/3");
+        playerOneScoreLabel.setText(playerOneName + ": " + playerOnePoints + "/3 · Mazo " + playerOneDeckCount);
+        playerTwoScoreLabel.setText(playerTwoName + ": " + playerTwoPoints + "/3 · Mazo " + playerTwoDeckCount);
+        playerOneScoreLabel.setToolTipText(playerOneScoreLabel.getText());
+        playerTwoScoreLabel.setToolTipText(playerTwoScoreLabel.getText());
     }
 
-    private void finishGame(String winner) {
+    // Pantalla de cambio
+    public void showTurnTransition(String nextPlayerName) {
+        handCardsPanel.removeAll();
+        handCardsPanel.revalidate();
+        handCardsPanel.repaint();
+        turnLabel.setText("Cambio de turno");
+
+        String[] options = {"Continuar"};
+        JOptionPane.showOptionDialog(this,
+                "Turno de " + nextPlayerName + ".\nPásale el computador y presiona Continuar.",
+                "Cambio de turno", JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE,
+                null, options, options[0]);
+    }
+
+    // Devuelve la opción elegida
+    public int finishGame(String winnerName, String reason) {
         gameFinished = true;
         clearSelection();
         energyButton.setEnabled(false);
@@ -962,7 +709,18 @@ public class GameWindows extends JPanel {
         attackButton.setEnabled(false);
         endTurnButton.setEnabled(false);
         BackgroundMusic.stop();
-        dialogs.showWinner(winner);
+
+        addLog("Fin de la partida. " + reason);
+        String message = "¡" + winnerName + " es el nuevo Campeón Pokémon!\n" + reason
+                + "\n\n¿Qué quieres hacer?";
+        String[] options = {"Nueva partida", "Salir"};
+        return JOptionPane.showOptionDialog(this, message, "Partida terminada",
+                JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, null, options, options[0]);
+    }
+
+    public void addLog(String message) {
+        eventLogArea.append(message.replace("\n", " ") + "\n");
+        eventLogArea.setCaretPosition(eventLogArea.getDocument().getLength());
     }
 
     private void refreshHandVisual() {
@@ -1002,23 +760,16 @@ public class GameWindows extends JPanel {
         Player owner;
         PokemonCard[] benchOrder;
         if (slot.getOwner() == 1) {
-            owner = playerOne;
+            owner = game.getPlayerOne();
             benchOrder = playerOneBenchOrder;
         } else {
-            owner = playerTwo;
+            owner = game.getPlayerTwo();
             benchOrder = playerTwoBenchOrder;
         }
         if (slot.getSlotType() == 0) {
             return owner.getActivePokemon();
         }
         return benchOrder[slot.getSlotType() - 1];
-    }
-
-    private PokemonCard[] getCurrentBenchOrder() {
-        if (currentPlayer == 1) {
-            return playerOneBenchOrder;
-        }
-        return playerTwoBenchOrder;
     }
 
     private List<VisualCardData> getCurrentHand() {
@@ -1119,6 +870,7 @@ public class GameWindows extends JPanel {
         public String energyType = "";
         public String energyDisplayName = "";
         public int energyCount = 0;
+        public String stage = "";
         public String[] attacks;
         public int[] attackDamages;
         public int[] energyCosts;

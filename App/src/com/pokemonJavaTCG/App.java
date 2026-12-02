@@ -2,7 +2,7 @@ package com.pokemonJavaTCG;
 
 import com.pokemonJavaTCG.controller.GameController;
 import com.pokemonJavaTCG.view.GameView;
-import com.pokemonJavaTCG.view.VistaGui;
+import com.pokemonJavaTCG.view.GuiView;
 import com.pokemonJavaTCG.view.console.ConsoleView;
 import java.util.Scanner;
 
@@ -26,8 +26,7 @@ public class App {
             } else if (option.equals("1")) {
                 view = new ConsoleView(scanner);
             } else if (option.equals("2")) {
-                new VistaGui().run();
-                return;
+                view = new GuiView();
             } else {
                 System.out.println("Opción inválida porfavor intente de nuevo.");
             }

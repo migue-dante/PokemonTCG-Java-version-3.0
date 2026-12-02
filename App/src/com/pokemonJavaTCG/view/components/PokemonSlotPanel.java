@@ -71,7 +71,7 @@ public class PokemonSlotPanel extends RoundedPanel {
             hpLabel.setText("");
             energyLabel.setText("");
         } else {
-            nameLabel.setText(data.name);
+            nameLabel.setText(data.name + " · " + data.stage);
             hpLabel.setText("PS: " + data.currentHp + "/" + data.maxHp);
             if (data.energyCount > 0) {
                 energyLabel.setText("Energía: " + data.energyDisplayName + " " + data.energyCount);

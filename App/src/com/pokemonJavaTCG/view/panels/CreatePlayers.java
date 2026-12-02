@@ -2,6 +2,7 @@ package com.pokemonJavaTCG.view.panels;
 
 import com.pokemonJavaTCG.util.ResourceManager;
 import com.pokemonJavaTCG.util.ValidationUtil;
+import com.pokemonJavaTCG.view.GuiView;
 import com.pokemonJavaTCG.view.ThemeManager;
 import com.pokemonJavaTCG.view.dialogs.PlayerDialogs;
 import java.awt.CardLayout;
@@ -35,16 +36,19 @@ public class CreatePlayers extends JPanel {
     private String nombreP1;
     private String deckP1;
     private JPanel containerRef;
+    private GuiView view;
 
-    public CreatePlayers(JPanel container, int numeroJugador) {
+    public CreatePlayers(JPanel container, int numeroJugador, GuiView view) {
         this.containerRef = container;
         this.numeroJugador = numeroJugador;
+        this.view = view;
         this.initComponents();
     }
 
-    public CreatePlayers(JPanel container, int numeroJugador, String nombreP1, String deckP1) {
+    public CreatePlayers(JPanel container, int numeroJugador, GuiView view, String nombreP1, String deckP1) {
         this.containerRef = container;
         this.numeroJugador = numeroJugador;
+        this.view = view;
         this.nombreP1 = nombreP1;
         this.deckP1 = deckP1;
         this.initComponents();
@@ -140,13 +144,13 @@ public class CreatePlayers extends JPanel {
                 String deckActual = (String)CreatePlayers.this.cmbDeck.getSelectedItem();
                 if (ValidationUtil.isPlayerNameEntered(nombreActual, NAME_PLACEHOLDER) && CreatePlayers.this.cmbDeck.getSelectedIndex() != 0) {
                     if (CreatePlayers.this.numeroJugador == 1) {
-                        CreatePlayers panelP2 = new CreatePlayers(CreatePlayers.this.containerRef, 2, nombreActual, deckActual);
+                        CreatePlayers panelP2 = new CreatePlayers(CreatePlayers.this.containerRef, 2, CreatePlayers.this.view, nombreActual, deckActual);
                         CreatePlayers.this.containerRef.add(panelP2, "PLAYER2");
                         CardLayout cl = (CardLayout)CreatePlayers.this.containerRef.getLayout();
                         cl.show(CreatePlayers.this.containerRef, "PLAYER2");
                     } else {
                         CoinFlipPanel coinPanel = new CoinFlipPanel(
-                                CreatePlayers.this.containerRef,
+                                CreatePlayers.this.view,
                                 CreatePlayers.this.nombreP1,
                                 CreatePlayers.this.deckP1,
                                 nombreActual,
