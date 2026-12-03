@@ -9,4 +9,14 @@ public class BasicPokemonCard extends PokemonCard {
             java.util.ArrayList<Attack> attacks, boolean isEx) {
         super(name, healthPoints, retreatCost, attacks, isEx);
     }
+
+@Override
+public boolean isBasicPokemon() {
+    return true;
+}
+
+@Override
+public String getStageName() {
+    return "Básico";
+}
 }
