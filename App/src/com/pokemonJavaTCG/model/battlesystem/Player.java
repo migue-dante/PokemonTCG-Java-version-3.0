@@ -483,10 +483,9 @@ public class Player {
         if (turnsStarted <= 1) {
             return "No puedes evolucionar en tu primer turno.";
         }
-        if (evolution.getEvolvesFrom() == null || !evolution.getEvolvesFrom().equals(target.getName())
-                || evolution.getPhase() != target.getPhase() + 1) {
+        if (!evolution.canEvolveFrom(target)) {
             return evolution.getName() + " no evoluciona de " + target.getName() + ".";
-        }
+    }
         if (!pokemonEligibleToEvolve.contains(target)) {
             return target.getName() + " entró en juego este turno o ya evolucionó en este turno.";
         }
@@ -518,9 +517,8 @@ public class Player {
 
     private boolean canEvolve(PokemonCard currentPokemon, PokemonCard evolution) {
         return currentPokemon != null
-                && pokemonEligibleToEvolve.contains(currentPokemon)
-                && evolution.getEvolvesFrom() != null
-                && evolution.getPhase() == currentPokemon.getPhase() + 1
-                && evolution.getEvolvesFrom().equals(currentPokemon.getName());
+            && pokemonEligibleToEvolve.contains(currentPokemon)
+            && evolution != null
+            && evolution.canEvolveFrom(currentPokemon);    
     }
 }

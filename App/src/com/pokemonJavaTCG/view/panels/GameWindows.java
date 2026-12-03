@@ -209,18 +209,8 @@ public class GameWindows extends JPanel {
         data.energyType = energyType;
         data.energyDisplayName = getEnergyDisplayName(energyType);
         data.energyCount = pokemon.getAttachedEnergy();
-        data.stage = getStageName(pokemon);
+        data.stage = pokemon.getStageName();
         return data;
-    }
-
-    private String getStageName(PokemonCard pokemon) {
-        if (pokemon.getPhase() == 2) {
-            return "Fase 1";
-        }
-        if (pokemon.getPhase() == 3) {
-            return "Fase 2";
-        }
-        return "Básico";
     }
 
     private List<VisualCardData> toVisualHand(Hand hand) {
