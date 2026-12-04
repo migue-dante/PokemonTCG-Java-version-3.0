@@ -3,7 +3,7 @@ package com.pokemonJavaTCG.model.cards;
 import com.pokemonJavaTCG.model.battlesystem.Game;
 import com.pokemonJavaTCG.model.battlesystem.Player;
 
-public class ObjectCard extends AbstractCard implements Effect {
+public abstract class ObjectCard extends AbstractCard implements Activable {
 
     public ObjectCard(String name) {
         super(name, "Objeto");
@@ -15,25 +15,5 @@ public class ObjectCard extends AbstractCard implements Effect {
     }
 
     @Override
-    public boolean activateEffect(Game game, Player player, PokemonCard target) {
-        if (player == null) {
-            return false;
-        }
-
-        switch (getName()) {
-            case "Pocion":
-                PokemonCard pokemonToHeal = target;
-                if (pokemonToHeal == null) {
-                    pokemonToHeal = player.getActivePokemon();
-                }
-                return player.healPokemon(pokemonToHeal, (short) 20);
-            case "Poke Ball":
-                return player.searchBasicPokemonInDeck();
-            case "Turbo Velocidad":
-                return player.reduceActiveRetreatCost();
-            default:
-                return false;
-        }
-    }
-
+    public abstract boolean activateEffect(Game game, Player player, PokemonCard target);
 }

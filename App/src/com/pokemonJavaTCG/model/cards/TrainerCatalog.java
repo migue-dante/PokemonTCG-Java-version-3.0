@@ -8,11 +8,11 @@ public final class TrainerCatalog {
     }
 
     public static TrainerCard createProfessorResearch() {
-        return new TrainerCard("Investigacion del Profesor", "Soporte");
+        return new ProfessorResearchCard();
     }
 
     public static TrainerCard createMisty() {
-        return new TrainerCard("Misty", "Soporte");
+        return new MistyCard();
     }
 
     public static ArrayList<TrainerCard> createAllTrainerCards() {

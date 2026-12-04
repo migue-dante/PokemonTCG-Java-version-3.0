@@ -3,7 +3,7 @@ package com.pokemonJavaTCG.model.battlesystem;
 import java.util.ArrayList;
 import com.pokemonJavaTCG.model.cards.AbstractCard;
 import com.pokemonJavaTCG.model.cards.Attack;
-import com.pokemonJavaTCG.model.cards.Effect;
+import com.pokemonJavaTCG.model.cards.Activable;
 import com.pokemonJavaTCG.model.cards.PokemonCard;
 import com.pokemonJavaTCG.model.cards.TrainerCard;
 import com.pokemonJavaTCG.model.cards.Type;
@@ -324,10 +324,10 @@ public class Player {
 
     
     public boolean playPlayableCard(AbstractCard card, Game game, PokemonCard target) {
-         if (!(card instanceof Effect)) {
+         if (!(card instanceof Activable)) {
             return false;
         }
-         Effect cardWithEffect = (Effect) card;
+         Activable cardWithEffect = (Activable) card;
          if (hand == null || !hand.getCards().contains(card)) {
              return false;
          }
@@ -355,7 +355,7 @@ public class Player {
 
     // Devuelve por qué no se puede jugar la carta de entrenador, o null si sí se puede
     public String getPlayCardError(AbstractCard card) {
-        if (!(card instanceof Effect) || hand == null || !hand.getCards().contains(card)) {
+        if (!(card instanceof Activable) || hand == null || !hand.getCards().contains(card)) {
             return "Esa carta no se puede jugar.";
         }
         boolean isSupportCard = card instanceof TrainerCard && ((TrainerCard) card).isSupport();
