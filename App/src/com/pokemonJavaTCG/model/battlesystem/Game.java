@@ -80,6 +80,7 @@ public class Game {
         if (!finished) {
             Player nextPlayer = getOpponent(currentPlayer);
             if (nextPlayer != null) {
+                currentPlayer.finishTurn();
                 currentPlayer = nextPlayer;
             }
         }

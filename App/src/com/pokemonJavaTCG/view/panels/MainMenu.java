@@ -4,12 +4,14 @@ package com.pokemonJavaTCG.view.panels;
 import com.pokemonJavaTCG.util.ResourceManager;
 import com.pokemonJavaTCG.view.GuiView;
 import com.pokemonJavaTCG.view.audio.BackgroundMusic;
-import java.awt.CardLayout;
+import com.pokemonJavaTCG.view.components.StarterPokeball;
 import java.awt.Color;
 import java.awt.LayoutManager;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import javax.swing.ImageIcon;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -17,9 +19,6 @@ import javax.swing.JPanel;
 public class MainMenu extends JPanel {
     private JPanel whitePanel;
     private JLabel logoLabel;
-    private JLabel poke1;
-    private JLabel poke2;
-    private JLabel poke3;
     private JButton btnQuickMatch;
     private JButton btnTutorial;
     private JButton btnExit;
@@ -56,31 +55,20 @@ public class MainMenu extends JPanel {
         this.btnExit.setBounds(300, 380, 200, 40);
         this.add(this.btnExit);
         this.setComponentZOrder(this.btnExit, 0);
-        ImageIcon iconPokeball = ResourceManager.loadIcon("/images/windowsAccessories/pokeball.png", 40, 40);
-        this.poke1 = new JLabel();
-        if (iconPokeball != null) {
-            this.poke1.setIcon(iconPokeball);
+        List<StarterPokeball> starters = new ArrayList<>();
+        starters.add(new StarterPokeball("Bulbasaur", "/images/pokemons/grass/bulbasaur.png",
+                "/audio/screams/001bulbasaur.wav"));
+        starters.add(new StarterPokeball("Charmander", "/images/pokemons/fire/charmander.png",
+                "/audio/screams/004charmander.wav"));
+        starters.add(new StarterPokeball("Squirtle", "/images/pokemons/water/squirtle.png",
+                "/audio/screams/007squirtle.wav"));
+        Collections.shuffle(starters);
+        for (int i = 0; i < starters.size(); i++) {
+            StarterPokeball starter = starters.get(i);
+            starter.setBounds(630 + i * 50, 430, 40, 40);
+            add(starter);
+            setComponentZOrder(starter, 0);
         }
-
-        this.poke1.setBounds(630, 430, 40, 40);
-        this.add(this.poke1);
-        this.setComponentZOrder(this.poke1, 0);
-        this.poke2 = new JLabel();
-        if (iconPokeball != null) {
-            this.poke2.setIcon(iconPokeball);
-        }
-
-        this.poke2.setBounds(680, 430, 40, 40);
-        this.add(this.poke2);
-        this.setComponentZOrder(this.poke2, 0);
-        this.poke3 = new JLabel();
-        if (iconPokeball != null) {
-            this.poke3.setIcon(iconPokeball);
-        }
-
-        this.poke3.setBounds(730, 430, 40, 40);
-        this.add(this.poke3);
-        this.setComponentZOrder(this.poke3, 0);
         this.btnExit.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 System.exit(0);
@@ -88,10 +76,13 @@ public class MainMenu extends JPanel {
         });
         this.btnQuickMatch.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-                System.out.println("Boton presionado: Partida Rapida");
-                JPanel container = (JPanel)MainMenu.this.getParent();
-                container.add(new CreatePlayers(container, 1, MainMenu.this.view), "PLAYER1");
-                ((CardLayout)container.getLayout()).show(container, "PLAYER1");
+                view.startPlayerSetup(false);
+            }
+        });
+        this.btnTutorial.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                view.startPlayerSetup(true);
             }
         });
     }

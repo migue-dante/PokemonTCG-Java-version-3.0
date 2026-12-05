@@ -2,9 +2,9 @@
 
 Simulación con **interfaz gráfica** del juego de cartas **Pokémon TCG Pocket** (expansión *Genetic Apex*) para **dos jugadores** que comparten el mismo computador y se turnan el mouse y la pantalla al momento de hacer sus jugadas. Cada jugador arma su campo, juega cartas, evoluciona y ataca con sus Pokémon, y trata de ser el primero en conseguir **3 puntos de premio**.
 
-Mini Proyecto 2 · Universidad del Valle · Java 21
+Mini Proyectos · Universidad del Valle · Java 21
 
-Este proyecto continúa el [Mini Proyecto 1](https://github.com/Herreron/PokemonTCG-Java-Version), que se jugaba por consola. En esta entrega el juego pasa a ventanas hechas con Java Swing y se agrega la **evolución** de Pokémon (Aunque en nuestro mp1 ya estaba integrado ya que quisimos adelantarnos a ese ardúo trabajo).
+Este proyecto continúa el [Mini Proyecto 1](https://github.com/Herreron/PokemonTCG-Java-Version), que se jugaba por consola. Esta versión ofrece una interfaz gráfica con Java Swing, evolución de Pokémon y un tutorial para practicar una partida.
 
 ## Integrantes
 
@@ -15,6 +15,8 @@ Este proyecto continúa el [Mini Proyecto 1](https://github.com/Herreron/Pokemon
 ## Captura del tablero
 
 ![Tablero de juego](capturas/tablero.png)
+
+Las capturas son ilustrativas y pueden no reflejar los cambios visuales más recientes.
 
 ## Requisitos
 
@@ -44,7 +46,7 @@ Este proyecto continúa el [Mini Proyecto 1](https://github.com/Herreron/Pokemon
    java -cp "out;App/resources" com.pokemonJavaTCG.App
    ```
 
-4. En la terminal aparece la pregunta *"Deseas jugar por consola o por interfaz gráfica?"*. Escribe `2` y pulsa **ENTER** para abrir la ventana del juego.
+4. En la terminal aparece la pregunta *"Deseas jugar por consola o por interfaz gráfica?"*. Escribe `2` y pulsa **ENTER** para abrir la ventana del juego, o `1` para jugar por consola.
 
 > **Importante:** en el comando de ejecución hay que incluir `App/resources` (como aparece arriba), porque ahí están las imágenes, la música y los gritos de los Pokémon. Si solo escribes `java -cp out com.pokemonJavaTCG.App`, el juego abre pero sin imágenes ni sonido.
 
@@ -52,14 +54,11 @@ Para salir en cualquier momento usa el botón **X** de la esquina superior derec
 
 En el botón de **configuración** de la barra superior puedes activar o desactivar **Pantalla completa** en cualquier pantalla. La ventana se adapta al monitor y vuelve a su tamaño y posición anteriores al desactivarla. También puedes cambiar el tema de las barras y ajustar el sonido.
 
-Para comprobar el reescalado y los diálogos en un entorno gráfico, ejecuta:
+### Menú y tutorial
 
-```
-javac -d out -sourcepath App/src:App/test App/test/com/pokemonJavaTCG/view/FullscreenScalingTest.java
-java -cp out:App/resources com.pokemonJavaTCG.view.FullscreenScalingTest
-```
+En el menú principal puedes pulsar las tres Poké Balls para revelar a Bulbasaur, Charmander y Squirtle en posiciones aleatorias, sin repetirlos. Al revelar un Pokémon o volver a pulsarlo se reproduce su grito.
 
-En Windows, sustituye `:` por `;` en las rutas de ambos comandos.
+El botón **Tutorial** inicia una partida de práctica para dos jugadores en el mismo equipo. Ambos eligen sus nombres y mazos, y reciben explicaciones durante la preparación y al usar las acciones del juego. La partida continúa hasta que haya un ganador; **Partida Rapida** inicia una partida sin esos diálogos.
 
 ## Cómo se juega
 
@@ -86,7 +85,7 @@ Ganas el duelo en cuanto ocurre **una** de estas tres cosas:
 |---|---|
 | **Arriba a la izquierda y a la derecha** | El nombre de cada jugador, sus **puntos de premio** (x/3) y cuántas cartas le quedan en el **mazo**. |
 | **Arriba al centro** | El **número de turno** y el jugador que está jugando. |
-| **Casillas de Pokémon** | El jugador 1 juega a la **derecha** y el jugador 2 a la **izquierda**. Cada uno tiene un **Pokémon activo** (al centro) y **2 casillas de banca** (a los lados). Cada casilla muestra el **nombre**, la **etapa** (Básico, Fase 1 o Fase 2), los **PS actuales/máximos** y las **energías** adjuntas. |
+| **Casillas de Pokémon** | El jugador 1 juega a la **derecha** y el jugador 2 a la **izquierda**. Cada uno tiene un **Pokémon activo** (al centro) y **2 casillas de banca** (a los lados). Cada casilla muestra el **nombre**, la **etapa**, los **PS actuales/máximos**, un icono del tipo de energía del mazo con la cantidad adjunta y el **costo de retirada**. Los iconos de energía de las tarjetas usan imágenes Tera para los cuatro mazos. |
 | **Registro de eventos** | El cuadro del centro narra todo lo que pasa: ataques, daño con debilidad, evoluciones, Pokémon derrotados, puntos de premio y cartas jugadas. Se puede desplazar para ver lo anterior. |
 | **Mano** | Las cartas del jugador en turno. Cada carta es una imagen que se puede tocar. Si pasas el mouse por encima, aparece su nombre. |
 | **Botones de acción** | **Energía**, **Evolucionar**, **Atacar** y **Retirada**. |
@@ -106,12 +105,14 @@ Después puedes hacer las acciones en el orden que quieras. Cada una tiene sus l
 | Acción | Cómo se hace | Límites |
 |---|---|---|
 | **Adjuntar energía** | Pulsa **Energía** y luego toca uno de tus Pokémon (el activo o uno de la banca). | Solo **1 por turno**. |
-| **Jugar una carta de entrenador u objeto** | Toca la carta en tu mano y confirma. Con **Poción**, después toca el Pokémon que quieres curar. Con **Misty**, eliges en una ventana a cuál de tus Pokémon de Agua le das la energía. | Los **objetos** no tienen límite por turno; de las cartas de **soporte** solo puedes jugar **1 por turno**. |
+| **Jugar una carta de entrenador u objeto** | Toca la carta en tu mano y confirma. **Poción** cura al Pokémon activo. Con **Misty**, eliges en una ventana a cuál de tus Pokémon de Agua le das la energía. | Los **objetos** no tienen límite por turno; de las cartas de **soporte** solo puedes jugar **1 por turno**. |
 | **Colocar un Pokémon en la banca** | Toca un Pokémon **básico** de tu mano, confirma y luego toca una casilla **vacía** de tu banca. | La banca admite **máximo 2**. Las cartas de evolución no se pueden poner en la banca. |
 | **Evolucionar** | Pulsa **Evolucionar** y luego toca el Pokémon que quieres evolucionar. El juego busca en tu mano la carta de evolución que le corresponde. | Ver la sección **Evolución**. |
 | **Retirar el Pokémon activo** | Pulsa **Retirada** y elige qué Pokémon de la banca pasa a ser el activo. La ventana muestra el costo. | Debes pagar el **costo de retirada**: se descartan esa cantidad de energías del Pokémon que se retira. |
 | **Atacar** | Pulsa **Atacar** y elige uno de los ataques de tu Pokémon activo. Cada ataque muestra su daño y su costo. | Necesitas tener adjuntas **al menos tantas energías como cuesta el ataque** (las energías no se gastan al atacar). Solo puedes atacar **1 vez por turno**, y **el jugador que empieza la partida no puede atacar en su primer turno**. |
 | **Pasar turno** | Pulsa **Pasar turno**. | — |
+
+**Turbo Velocidad** reduce en 1 el costo de retirada del activo durante el turno y la tarjeta muestra el costo reducido. Al terminar el turno o retirar al Pokémon, la reducción se elimina.
 
 Si intentas algo que no se puede hacer en ese momento, el juego te explica por qué. Por ejemplo: *"Snorlax no tiene la energía necesaria para Golpe Cuerpo"* o *"No puedes evolucionar en tu primer turno"*.
 
@@ -142,7 +143,7 @@ Una carta de evolución se coloca sobre un Pokémon en juego (activo o de la ban
 ### Combate
 
 - El daño del ataque se aplica al **Pokémon activo del rival**.
-- **Debilidad:** si el tipo del *ataque* es al que el Pokémon defensor es débil, el ataque hace **+20 de daño**. En esta versión, los Pokémon de **Fuego** son débiles a los ataques de **Agua**, y los Pokémon de **Agua** son débiles a los ataques **Eléctricos**. (Cuenta el tipo del ataque, no el del Pokémon que ataca: por ejemplo, Picotazo de Zapdos ex es un ataque Incoloro.)
+- **Debilidad:** si el tipo del *ataque* es al que el Pokémon defensor es débil, el ataque hace **+20 de daño**. En esta versión, los Pokémon de **Fuego** son débiles a los ataques de **Agua**, los de **Agua** a los ataques **Eléctricos** y los **Incoloros** a los ataques **Psíquicos**. Cuenta el tipo del ataque, no el del Pokémon que ataca: por ejemplo, Picotazo de Zapdos ex es un ataque Incoloro.
 - Cuando un Pokémon se queda **sin PS**, sale del campo junto con sus evoluciones y sus energías, y quien lo derrotó gana **1 punto de premio** (o **2 puntos** si era un Pokémon **ex**).
 - El dueño del Pokémon derrotado **elige en una ventana a otro Pokémon de su banca** como nuevo activo. Si no le queda ninguno, pierde el duelo.
 
@@ -162,8 +163,8 @@ Cuando alguien gana, aparece un mensaje que anuncia al campeón y **cómo ganó*
 | Carta | Tipo | Efecto |
 |---|---|---|
 | Investigacion del Profesor | Soporte | Descartas toda tu mano y robas 2 cartas del mazo. |
-| Misty | Soporte | Adjuntas 3 energías a uno de tus Pokémon de tipo Agua que esté en juego. |
-| Pocion | Objeto | Curas 20 PS a uno de tus Pokémon heridos en juego. |
+| Misty | Soporte | Adjuntas hasta 3 energías a uno de tus Pokémon de tipo Agua que esté en juego. |
+| Pocion | Objeto | Curas 20 PS a tu Pokémon activo. |
 | Poke Ball | Objeto | Buscas en tu mazo 1 Pokémon básico y lo pones en tu mano. |
 | Turbo Velocidad | Objeto | Durante este turno, el costo de retirada de tu Pokémon activo baja en 1. |
 
@@ -180,26 +181,26 @@ Cada mazo tiene exactamente **20 cartas**: 2 copias de cada una de las 10 cartas
 
 ### Pokémon disponibles
 
-La columna **Etapa** es la que muestra el juego: **Básico** es el único que puedes colocar al empezar o en la banca; **Fase 1** y **Fase 2** son evoluciones. Los Pokémon **ex** valen 2 puntos de premio al ser derrotados. Los nombres de cartas y ataques aparecen en el juego sin tildes.
+La columna **Etapa** es la que muestra el juego: **Básico** es el único que puedes colocar al empezar o en la banca; **Fase 1** y **Fase 2** son evoluciones. Los Pokémon **ex** valen 2 puntos de premio al ser derrotados.
 
 | Pokémon | Tipo | Etapa | PS | Retirada | Ataques: nombre (energías) → daño | Evoluciona de |
 |---|---|---|---|---|---|---|
 | Charmander | 🔥 Fuego | Básico | 60 | 1 | Ascuas (1) → 30 | — |
-| Charmeleon | 🔥 Fuego | Fase 1 | 90 | 2 | Garras de Fuego (3) → 60 | Charmander |
-| Charizard | 🔥 Fuego | Fase 2 | 150 | 2 | Giro Fuego (4) → 150 | Charmeleon |
+| Charmeleon | 🔥 Fuego | Fase 1 | 90 | 2 | Garra ígnea (2) → 50 | Charmander |
+| Charizard | 🔥 Fuego | Fase 2 | 150 | 2 | Giro Fuego (4) → 120 | Charmeleon |
 | Moltres ex | 🔥 Fuego | Básico | 130 | 2 | Aleteo (1) → 30<br>Danza Infernal (3) → 70 | — |
 | Growlithe | 🔥 Fuego | Básico | 70 | 1 | Mordisco (1) → 10 | — |
 | Arcanine | 🔥 Fuego | Fase 1 | 130 | 2 | Lanzallamas (3) → 90 | Growlithe |
 | Squirtle | 💧 Agua | Básico | 60 | 1 | Placaje (1) → 20 | — |
 | Wartortle | 💧 Agua | Fase 1 | 80 | 1 | Salpicadura (2) → 40 | Squirtle |
-| Blastoise | 💧 Agua | Fase 2 | 150 | 3 | Hidrobomba (3) → 80 | Wartortle |
+| Blastoise | 💧 Agua | Fase 2 | 150 | 3 | Hidrobomba (3) → 100 | Wartortle |
 | Magikarp | 💧 Agua | Básico | 30 | 1 | Chapoteo (1) → 10 | — |
 | Gyarados | 💧 Agua | Fase 1 | 150 | 4 | Hiperrayo (4) → 100 | Magikarp |
 | Articuno ex | 💧 Agua | Básico | 130 | 2 | Viento Helado (1) → 30<br>Ventisca (3) → 100 | — |
 | Psyduck | 💧 Agua | Básico | 60 | 1 | Dolor de Cabeza (1) → 20 | — |
 | Golduck | 💧 Agua | Fase 1 | 90 | 1 | Rayo Aurora (2) → 60 | Psyduck |
 | Pikachu | ⚡ Eléctrico | Básico | 60 | 1 | Mordisco (1) → 20 | — |
-| Raichu | ⚡ Eléctrico | Fase 1 | 100 | 1 | Rayo (3) → 140 | Pikachu |
+| Raichu | ⚡ Eléctrico | Fase 1 | 100 | 1 | Trueno (2) → 60 | Pikachu |
 | Zapdos ex | ⚡ Eléctrico | Básico | 130 | 2 | Picotazo (1) → 30<br>Tormenta Electrica (3) → 100 | — |
 | Electabuzz | ⚡ Eléctrico | Básico | 80 | 1 | Puño Trueno (2) → 40 | — |
 | Mewtwo ex | 🔮 Psíquico | Básico | 150 | 2 | Ataque Psiquico (2) → 50<br>Psicorrayo (3) → 150 | — |
@@ -207,7 +208,7 @@ La columna **Etapa** es la que muestra el juego: **Básico** es el único que pu
 | Haunter | 🔮 Psíquico | Fase 1 | 70 | 1 | Tinieblas (2) → 40 | Gastly |
 | Gengar | 🔮 Psíquico | Fase 2 | 130 | 2 | Bola Sombra (3) → 80 | Haunter |
 | Jigglypuff | ⭐ Incoloro | Básico | 70 | 1 | Golpe (1) → 20 | — |
-| Wigglytuff | ⭐ Incoloro | Fase 1 | 100 | 1 | Vozarron (2) → 60 | Jigglypuff |
+| Wigglytuff | ⭐ Incoloro | Fase 1 | 110 | 2 | Bofetón (2) → 50 | Jigglypuff |
 | Snorlax | ⭐ Incoloro | Básico | 150 | 3 | Golpe Cuerpo (3) → 100 | — |
 
 ### Consejos para tu primera partida
@@ -217,5 +218,3 @@ La columna **Etapa** es la que muestra el juego: **Básico** es el único que pu
 - Procura tener siempre al menos **un Pokémon en la banca**: si tu activo es derrotado y no te queda ninguno, pierdes el duelo.
 - Guarda tus cartas de evolución para el turno siguiente a bajar el Pokémon básico: no se puede evolucionar el mismo turno en que entra en juego.
 - Cuando aparezca la pantalla de **cambio de turno**, el otro jugador no debe mirar: después de pulsar **Continuar** se muestra la mano del jugador en turno.
-
-POSDATA: El apartado en el menú que aparece como Tutorial es un añadido que luego será expandido :3.

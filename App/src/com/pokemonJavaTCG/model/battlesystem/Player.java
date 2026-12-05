@@ -117,6 +117,7 @@ public class Player {
         if (turnsStarted < 2) {
             turnsStarted++;
         }
+
         availableEnergy = 1;
         hasAttacked = false;
         canAttackThisTurn = canAttack;
@@ -132,6 +133,10 @@ public class Player {
                 pokemonEligibleToEvolve.addAll(bank);
             }
         }
+    }
+
+    public void finishTurn() {
+        activeRetreatCostReduced = false;
     }
 
     public boolean drawCard() {
@@ -229,6 +234,7 @@ public class Player {
         int replacementIndex = bank.indexOf(replacement);
         bank.set(replacementIndex, activePokemon);
         activePokemon = replacement;
+        activeRetreatCostReduced = false;
         return true;
     }
 

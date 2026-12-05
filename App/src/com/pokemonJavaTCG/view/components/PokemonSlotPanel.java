@@ -21,6 +21,7 @@ public class PokemonSlotPanel extends RoundedPanel implements Rescalable {
     private JLabel spriteLabel;
     private JLabel hpLabel;
     private JLabel energyLabel;
+    private JLabel retreatLabel;
 
     public PokemonSlotPanel(int owner, int slotType, Color bgColor) {
         super(28, bgColor);
@@ -41,13 +42,19 @@ public class PokemonSlotPanel extends RoundedPanel implements Rescalable {
 
         hpLabel = new JLabel("");
         hpLabel.setFont(new Font("SansSerif", Font.PLAIN, 11));
-        hpLabel.setBounds(66, 32, 95, 16);
+        hpLabel.setBounds(66, 24, 95, 16);
         add(hpLabel);
 
         energyLabel = new JLabel("");
         energyLabel.setFont(new Font("SansSerif", Font.PLAIN, 11));
-        energyLabel.setBounds(66, 50, 98, 16);
+        energyLabel.putClientProperty(ScaleManager.DYNAMIC_ICON_KEY, Boolean.TRUE);
+        energyLabel.setBounds(66, 41, 90, 22);
         add(energyLabel);
+
+        retreatLabel = new JLabel("");
+        retreatLabel.setFont(new Font("SansSerif", Font.PLAIN, 11));
+        retreatLabel.setBounds(66, 65, 90, 16);
+        add(retreatLabel);
     }
 
     public int getOwner() {
@@ -73,14 +80,26 @@ public class PokemonSlotPanel extends RoundedPanel implements Rescalable {
             spriteLabel.setIcon(null);
             hpLabel.setText("");
             energyLabel.setText("");
+            energyLabel.setIcon(null);
+            energyLabel.setToolTipText(null);
+            retreatLabel.setText("");
         } else {
             nameLabel.setText(data.getName() + " · " + data.getStage());
             hpLabel.setText("PS: " + data.getCurrentHp() + "/" + data.getMaxHp());
-            if (data.getEnergyCount() > 0) {
-                energyLabel.setText("Energía: " + data.getEnergyDisplayName() + " " + data.getEnergyCount());
-            } else {
-                energyLabel.setText("Energía:");
+            int energySize = ScaleManager.getInstance().scaleMin(22);
+            String energyPath = "/images/typesPokemons/teraTypes/Tera" + data.getEnergyType() + ".png";
+            if ("Normal".equals(data.getEnergyType())) {
+                energyPath = "/images/typesPokemons/typesEnergy/Normal.png";
             }
+            ImageIcon energyIcon = ResourceManager.loadIcon(energyPath, energySize, energySize);
+            energyLabel.setIcon(energyIcon);
+            if (energyIcon == null) {
+                energyLabel.setText(data.getEnergyDisplayName() + " " + data.getEnergyCount());
+            } else {
+                energyLabel.setText(Integer.toString(data.getEnergyCount()));
+            }
+            energyLabel.setToolTipText("Energía " + data.getEnergyDisplayName() + " adjunta");
+            retreatLabel.setText("Retirada: " + data.getRetreatCost());
             int spriteSize = ScaleManager.getInstance().scaleMin(50);
             ImageIcon icon = ResourceManager.loadSprite(data.getSpritePath(), spriteSize, spriteSize);
             spriteLabel.setIcon(icon);
