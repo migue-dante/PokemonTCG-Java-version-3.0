@@ -1,6 +1,8 @@
 package com.pokemonJavaTCG.view.panels;
 
 import com.pokemonJavaTCG.util.ResourceManager;
+import com.pokemonJavaTCG.view.Rescalable;
+import com.pokemonJavaTCG.view.ScaleManager;
 import com.pokemonJavaTCG.view.ThemeManager;
 import java.awt.CardLayout;
 import java.awt.Color;
@@ -18,7 +20,7 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.Timer;
 
-public class CoinFlipPanel extends JPanel {
+public class CoinFlipPanel extends JPanel implements Rescalable {
 
     private static final String HEADS_IMAGE_PATH = "/images/windowsAccessories/moneda_cara.png";
     private static final String TAILS_IMAGE_PATH = "/images/windowsAccessories/moneda_sello.png";
@@ -202,12 +204,23 @@ public class CoinFlipPanel extends JPanel {
             Graphics2D g2d = (Graphics2D) g;
             g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
-            int x = (getWidth() - COIN_DIAMETER) / 2;
-            int baseY = (getHeight() - COIN_DIAMETER) / 2;
-            int dynamicHeight = Math.max(1, (int) (COIN_DIAMETER * verticalScale));
-            int dynamicY = baseY + (COIN_DIAMETER - dynamicHeight) / 2;
+            int diameter = Math.min(getWidth(), getHeight()) - ScaleManager.getInstance().scaleMin(10);
+            if (diameter <= 0) return;
+            int x = (getWidth() - diameter) / 2;
+            int baseY = (getHeight() - diameter) / 2;
+            int dynamicHeight = Math.max(1, (int) (diameter * verticalScale));
+            int dynamicY = baseY + (diameter - dynamicHeight) / 2;
 
-            g2d.drawImage(currentImage.getImage(), x, dynamicY, COIN_DIAMETER, dynamicHeight, this);
+            g2d.drawImage(currentImage.getImage(), x, dynamicY, diameter, dynamicHeight, this);
         }
+    }
+
+    @Override
+    public void onScaleChanged() {
+        int size = Math.max(1, Math.min(coinCanvas.getWidth(), coinCanvas.getHeight())
+                - ScaleManager.getInstance().scaleMin(10));
+        headsImage = ResourceManager.loadIcon(HEADS_IMAGE_PATH, size, size);
+        tailsImage = ResourceManager.loadIcon(TAILS_IMAGE_PATH, size, size);
+        coinCanvas.repaint();
     }
 }

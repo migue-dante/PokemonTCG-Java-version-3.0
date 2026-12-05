@@ -11,6 +11,11 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Image;
+import java.awt.Rectangle;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+import java.awt.event.ContainerAdapter;
+import java.awt.event.ContainerEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
@@ -34,6 +39,10 @@ public class PrincipalWindows extends JFrame {
     private JPanel panelExit;
     private JPanel panelSettings;
     private JPanel topBar;
+    private Rectangle normalBounds;
+    private boolean fullScreen;
+    private int scaledWidth;
+    private int scaledHeight;
 
     public PrincipalWindows() {
         this.initComponents();
@@ -56,6 +65,18 @@ public class PrincipalWindows extends JFrame {
 
         this.container.setPreferredSize(new Dimension(800, 500));
         this.container.setLayout(new CardLayout());
+        this.container.addContainerListener(new ContainerAdapter() {
+            @Override
+            public void componentAdded(ContainerEvent evt) {
+                ScaleManager.getInstance().applyScaleToComponent(evt.getChild(), false);
+            }
+        });
+        this.container.addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent evt) {
+                updateScale();
+            }
+        });
         this.container.add(this.mainMenu, "MENU");
         this.getContentPane().add(this.container, BorderLayout.CENTER);
 
@@ -162,9 +183,40 @@ public class PrincipalWindows extends JFrame {
     }
 
     private void topBarMouseDragged(MouseEvent evt) {
+        if (fullScreen) {
+            return;
+        }
         int x = evt.getXOnScreen();
         int y = evt.getYOnScreen();
         this.setLocation(x - this.xMouse, y - this.yMouse);
+    }
+
+    public void setFullScreenMode(boolean enabled) {
+        if (fullScreen == enabled) {
+            return;
+        }
+        fullScreen = enabled;
+        if (enabled) {
+            normalBounds = getBounds();
+            setBounds(getGraphicsConfiguration().getBounds());
+        } else {
+            setBounds(normalBounds);
+        }
+        validate();
+        updateScale();
+        ThemeManager.getInstance().setFullScreenEnabled(enabled);
+        repaint();
+    }
+
+    private void updateScale() {
+        int width = container.getWidth();
+        int height = container.getHeight();
+        if (width > 0 && height > 0 && (width != scaledWidth || height != scaledHeight)) {
+            scaledWidth = width;
+            scaledHeight = height;
+            ScaleManager.getInstance().updateScale(width, height);
+            ScaleManager.getInstance().applyScale(container);
+        }
     }
 
     private void labelExitMouseClicked(MouseEvent evt) {

@@ -50,6 +50,17 @@ Este proyecto continúa el [Mini Proyecto 1](https://github.com/Herreron/Pokemon
 
 Para salir en cualquier momento usa el botón **X** de la esquina superior derecha de la ventana, o **Salir al escritorio** en el menú principal.
 
+En el botón de **configuración** de la barra superior puedes activar o desactivar **Pantalla completa** en cualquier pantalla. La ventana se adapta al monitor y vuelve a su tamaño y posición anteriores al desactivarla. También puedes cambiar el tema de las barras y ajustar el sonido.
+
+Para comprobar el reescalado y los diálogos en un entorno gráfico, ejecuta:
+
+```
+javac -d out -sourcepath App/src:App/test App/test/com/pokemonJavaTCG/view/FullscreenScalingTest.java
+java -cp out:App/resources com.pokemonJavaTCG.view.FullscreenScalingTest
+```
+
+En Windows, sustituye `:` por `;` en las rutas de ambos comandos.
+
 ## Cómo se juega
 
 ### Objetivo

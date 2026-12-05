@@ -1,6 +1,7 @@
 package com.pokemonJavaTCG.view.dialogs;
 
 import com.pokemonJavaTCG.util.ResourceManager;
+import com.pokemonJavaTCG.view.PrincipalWindows;
 import com.pokemonJavaTCG.view.ThemeManager;
 import com.pokemonJavaTCG.view.audio.AudioManager;
 import com.pokemonJavaTCG.view.components.RoundedPanel;
@@ -163,7 +164,11 @@ public class SettingsDialog extends JDialog {
         fullScreenCheck.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                ThemeManager.getInstance().setFullScreenEnabled(fullScreenCheck.isSelected());
+                if (getOwner() instanceof PrincipalWindows) {
+                    PrincipalWindows mainWindow = (PrincipalWindows) getOwner();
+                    mainWindow.setFullScreenMode(fullScreenCheck.isSelected());
+                    setLocationRelativeTo(mainWindow);
+                }
             }
         });
         panel.add(fullScreenCheck);

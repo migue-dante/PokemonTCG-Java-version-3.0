@@ -1,6 +1,8 @@
 package com.pokemonJavaTCG.view.panels;
 
 import com.pokemonJavaTCG.util.ResourceManager;
+import com.pokemonJavaTCG.view.Rescalable;
+import com.pokemonJavaTCG.view.ScaleManager;
 import com.pokemonJavaTCG.view.ThemeManager;
 import com.pokemonJavaTCG.view.audio.BackgroundMusic;
 import com.pokemonJavaTCG.view.audio.AudioManager;
@@ -39,7 +41,7 @@ import com.pokemonJavaTCG.model.cards.PokemonCard;
 import com.pokemonJavaTCG.model.cards.TrainerCard;
 import com.pokemonJavaTCG.model.cards.Type;
 
-public class GameWindows extends JPanel {
+public class GameWindows extends JPanel implements Rescalable {
 
     private final BattleDialogs dialogs = new BattleDialogs(this);
     // Rutas y colores
@@ -60,6 +62,8 @@ public class GameWindows extends JPanel {
 
     // Componentes visuales
     private Image backgroundImage;
+    private JPanel topRedBar;
+    private JPanel bottomRedBar;
     private JLabel playerTwoScoreLabel;
     private JLabel playerOneScoreLabel;
     private JLabel turnLabel;
@@ -330,8 +334,9 @@ public class GameWindows extends JPanel {
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
-        if (backgroundImage != null) {
-            g.drawImage(backgroundImage, 0, 26, getWidth(), 418, this);
+        if (backgroundImage != null && topRedBar != null && bottomRedBar != null) {
+            int top = topRedBar.getHeight();
+            g.drawImage(backgroundImage, 0, top, getWidth(), bottomRedBar.getY() - top, this);
         }
     }
 
@@ -340,12 +345,12 @@ public class GameWindows extends JPanel {
         setPreferredSize(new Dimension(800, 500));
 
         // Barras superior e inferior
-        JPanel topRedBar = new JPanel();
+        topRedBar = new JPanel();
         ThemeManager.getInstance().registerBarPanel(topRedBar);
         topRedBar.setBounds(0, 0, 800, 26);
         add(topRedBar);
 
-        JPanel bottomRedBar = new JPanel();
+        bottomRedBar = new JPanel();
         ThemeManager.getInstance().registerBarPanel(bottomRedBar);
         bottomRedBar.setLayout(null);
         bottomRedBar.setBounds(0, 444, 800, 56);
@@ -371,6 +376,7 @@ public class GameWindows extends JPanel {
         fieldEnergyPanel.add(fieldEnergyTextLabel);
 
         fieldEnergyIconLabel = new JLabel("", SwingConstants.CENTER);
+        fieldEnergyIconLabel.putClientProperty(ScaleManager.DYNAMIC_ICON_KEY, Boolean.TRUE);
         fieldEnergyIconLabel.setFont(new Font("SansSerif", Font.BOLD, 11));
         fieldEnergyIconLabel.setBounds(130, 8, 56, 24);
         fieldEnergyPanel.add(fieldEnergyIconLabel);
@@ -437,6 +443,7 @@ public class GameWindows extends JPanel {
 
         handCardsPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 6));
         handCardsPanel.setOpaque(false);
+        handCardsPanel.putClientProperty(ScaleManager.SKIP_CHILDREN_KEY, Boolean.TRUE);
 
         JScrollPane handScrollPane = new JScrollPane(handCardsPanel);
         handScrollPane.setOpaque(false);
@@ -940,7 +947,9 @@ public class GameWindows extends JPanel {
             return;
         }
         fieldEnergyIconLabel.setText("");
-        ImageIcon icon = ResourceManager.loadIcon(ENERGY_BASE_PATH + currentFieldEnergy + ".png", 52, 22);
+        ScaleManager scale = ScaleManager.getInstance();
+        ImageIcon icon = ResourceManager.loadIcon(ENERGY_BASE_PATH + currentFieldEnergy + ".png",
+                scale.scaleMin(52), scale.scaleMin(22));
         if (icon != null) {
             fieldEnergyIconLabel.setIcon(icon);
         } else {
@@ -973,12 +982,14 @@ public class GameWindows extends JPanel {
             final int index = i;
             VisualCardData card = currentHand.get(i);
             final JLabel spriteLabel = new JLabel();
-            spriteLabel.setPreferredSize(new Dimension(54, 54));
+            int cardSize = ScaleManager.getInstance().scaleMin(54);
+            spriteLabel.setPreferredSize(new Dimension(cardSize, cardSize));
             spriteLabel.setHorizontalAlignment(SwingConstants.CENTER);
             spriteLabel.setCursor(new Cursor(Cursor.HAND_CURSOR));
             spriteLabel.setToolTipText(card.name);
 
-            ImageIcon icon = ResourceManager.loadSprite(card.spritePath, 50, 50);
+            int spriteSize = ScaleManager.getInstance().scaleMin(50);
+            ImageIcon icon = ResourceManager.loadSprite(card.spritePath, spriteSize, spriteSize);
             if (icon != null) {
                 spriteLabel.setIcon(icon);
             } else {
@@ -994,6 +1005,32 @@ public class GameWindows extends JPanel {
             handCardsPanel.add(spriteLabel);
         }
 
+        handCardsPanel.revalidate();
+        handCardsPanel.repaint();
+    }
+
+    @Override
+    public void onScaleChanged() {
+        updateFieldEnergyIcon();
+        ScaleManager scale = ScaleManager.getInstance();
+        FlowLayout layout = (FlowLayout) handCardsPanel.getLayout();
+        layout.setHgap(scale.scaleMin(10));
+        layout.setVgap(scale.scaleMin(6));
+        List<VisualCardData> hand = getCurrentHand();
+        for (int i = 0; i < handCardsPanel.getComponentCount() && i < hand.size(); i++) {
+            JLabel label = (JLabel) handCardsPanel.getComponent(i);
+            int cardSize = scale.scaleMin(54);
+            int spriteSize = scale.scaleMin(50);
+            label.setPreferredSize(new Dimension(cardSize, cardSize));
+            ImageIcon icon = ResourceManager.loadSprite(hand.get(i).spritePath, spriteSize, spriteSize);
+            if (icon != null) {
+                label.setIcon(icon);
+                label.setText("");
+            } else {
+                label.setIcon(null);
+                label.setText(hand.get(i).name);
+            }
+        }
         handCardsPanel.revalidate();
         handCardsPanel.repaint();
     }

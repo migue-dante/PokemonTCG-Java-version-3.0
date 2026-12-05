@@ -1,6 +1,8 @@
 package com.pokemonJavaTCG.view.components;
 
 import com.pokemonJavaTCG.util.ResourceManager;
+import com.pokemonJavaTCG.view.Rescalable;
+import com.pokemonJavaTCG.view.ScaleManager;
 import com.pokemonJavaTCG.view.panels.GameWindows;
 import java.awt.Color;
 import java.awt.Cursor;
@@ -9,7 +11,7 @@ import javax.swing.ImageIcon;
 import javax.swing.JLabel;
 import javax.swing.SwingConstants;
 
-public class PokemonSlotPanel extends RoundedPanel {
+public class PokemonSlotPanel extends RoundedPanel implements Rescalable {
 
     private int owner;
     private int slotType;
@@ -33,6 +35,7 @@ public class PokemonSlotPanel extends RoundedPanel {
         add(nameLabel);
 
         spriteLabel = new JLabel("", SwingConstants.CENTER);
+        spriteLabel.putClientProperty(ScaleManager.DYNAMIC_ICON_KEY, Boolean.TRUE);
         spriteLabel.setBounds(8, 24, 54, 54);
         add(spriteLabel);
 
@@ -78,9 +81,15 @@ public class PokemonSlotPanel extends RoundedPanel {
             } else {
                 energyLabel.setText("Energía:");
             }
-            ImageIcon icon = ResourceManager.loadSprite(data.spritePath, 50, 50);
+            int spriteSize = ScaleManager.getInstance().scaleMin(50);
+            ImageIcon icon = ResourceManager.loadSprite(data.spritePath, spriteSize, spriteSize);
             spriteLabel.setIcon(icon);
         }
         repaint();
+    }
+
+    @Override
+    public void onScaleChanged() {
+        refresh();
     }
 }
