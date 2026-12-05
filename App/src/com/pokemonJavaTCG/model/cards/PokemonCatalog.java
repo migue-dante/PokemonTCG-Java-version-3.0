@@ -72,158 +72,158 @@ public final class PokemonCatalog {
     public static PokemonCard createPikachu() {
         ArrayList<Attack> attacks = new ArrayList<>();
         attacks.add(createAttack("Mordisco", Type.ELECTRIC, 1, 20));
-        return withType(createPokemon("Pikachu", 60, 1, attacks, false), Type.ELECTRIC);
+        return withType(createBasicPokemon("Pikachu", 60, 1, attacks, false), Type.ELECTRIC);
     }
 
     public static PokemonCard createCharmander() {
         ArrayList<Attack> attacks = new ArrayList<>();
         attacks.add(createAttack("Ascuas", Type.FIRE, 1, 30));
-        return withType(createPokemon("Charmander", 60, 1, attacks, false), Type.FIRE);
+        return withType(createBasicPokemon("Charmander", 60, 1, attacks, false), Type.FIRE);
     }
 
     public static PokemonCard createSquirtle() {
         ArrayList<Attack> attacks = new ArrayList<>();
         attacks.add(createAttack("Placaje", Type.WATER, 1, 20));
-        return withType(createPokemon("Squirtle", 60, 1, attacks, false), Type.WATER);
+        return withType(createBasicPokemon("Squirtle", 60, 1, attacks, false), Type.WATER);
     }
 
     public static PokemonCard createJigglypuff() {
         ArrayList<Attack> attacks = new ArrayList<>();
         attacks.add(createAttack("Golpe", Type.COLORLESS, 1, 20));
-        return withType(createPokemon("Jigglypuff", 70, 1, attacks, false), Type.COLORLESS);
+        return withType(createBasicPokemon("Jigglypuff", 70, 1, attacks, false), Type.COLORLESS);
     }
 
     public static PokemonCard createMagikarp() {
         ArrayList<Attack> attacks = new ArrayList<>();
         attacks.add(createAttack("Chapoteo", Type.WATER, 1, 10));
-        return withType(createPokemon("Magikarp", 30, 1, attacks, false), Type.WATER);
+        return withType(createBasicPokemon("Magikarp", 30, 1, attacks, false), Type.WATER);
     }
 
     public static PokemonCard createSnorlax() {
         ArrayList<Attack> attacks = new ArrayList<>();
         attacks.add(createAttack("Golpe Cuerpo", Type.COLORLESS, 3, 100));
-        return withType(createPokemon("Snorlax", 150, 3, attacks, false), Type.COLORLESS);
+        return withType(createBasicPokemon("Snorlax", 150, 3, attacks, false), Type.COLORLESS);
     }
 
     public static PokemonCard createMewtwoEx() {
         ArrayList<Attack> attacks = new ArrayList<>();
         attacks.add(createAttack("Ataque Psiquico", Type.PSYCHIC, 2, 50));
         attacks.add(createAttack("Psicorrayo", Type.PSYCHIC, 3, 150));
-        return withType(createPokemon("Mewtwo ex", 150, 2, attacks, true), Type.PSYCHIC);
+        return withType(createBasicPokemon("Mewtwo ex", 150, 2, attacks, true), Type.PSYCHIC);
     }
 
     public static PokemonCard createZapdosEx() {
         ArrayList<Attack> attacks = new ArrayList<>();
         attacks.add(createAttack("Picotazo", Type.COLORLESS, 1, 30));
         attacks.add(createAttack("Tormenta Electrica", Type.ELECTRIC, 3, 100));
-        return withType(createPokemon("Zapdos ex", 130, 2, attacks, true), Type.ELECTRIC);
+        return withType(createBasicPokemon("Zapdos ex", 130, 2, attacks, true), Type.ELECTRIC);
     }
 
     public static PokemonCard createMoltresEx() {
         ArrayList<Attack> attacks = new ArrayList<>();
         attacks.add(createAttack("Aleteo", Type.COLORLESS, 1, 30));
         attacks.add(createAttack("Danza Infernal", Type.FIRE, 3, 70));
-        return withType(createPokemon("Moltres ex", 130, 2, attacks, true), Type.FIRE);
+        return withType(createBasicPokemon("Moltres ex", 130, 2, attacks, true), Type.FIRE);
     }
 
     public static PokemonCard createArticunoEx() {
         ArrayList<Attack> attacks = new ArrayList<>();
         attacks.add(createAttack("Viento Helado", Type.WATER, 1, 30));
         attacks.add(createAttack("Ventisca", Type.WATER, 3, 100));
-        return withType(createPokemon("Articuno ex", 130, 2, attacks, true), Type.WATER);
+        return withType(createBasicPokemon("Articuno ex", 130, 2, attacks, true), Type.WATER);
     }
 
     public static PokemonCard createRaichu() {
         ArrayList<Attack> attacks = new ArrayList<>();
         attacks.add(createAttack("Trueno", Type.ELECTRIC, 2, 60));
-        return withType(createPokemon("Raichu", 100, 1, attacks, false, 2, "Pikachu"), Type.ELECTRIC);
+        return withType(createStageOnePokemon("Raichu", 100, 1, attacks, false, "Pikachu"), Type.ELECTRIC);
     }
 
     public static PokemonCard createCharmeleon() {
         ArrayList<Attack> attacks = new ArrayList<>();
         attacks.add(createAttack("Garra ígnea", Type.FIRE, 2, 50));
-        return withType(createPokemon("Charmeleon", 90, 2, attacks, false, 2, "Charmander"), Type.FIRE);
+        return withType(createStageOnePokemon("Charmeleon", 90, 2, attacks, false, "Charmander"), Type.FIRE);
     }
 
     public static PokemonCard createCharizard() {
         ArrayList<Attack> attacks = new ArrayList<>();
         attacks.add(createAttack("Giro Fuego", Type.FIRE, 4, 120));
-        return withType(createPokemon("Charizard", 150, 2, attacks, false, 3, "Charmeleon"), Type.FIRE);
+        return withType(createStageTwoPokemon("Charizard", 150, 2, attacks, false, "Charmeleon"), Type.FIRE);
     }
 
     public static PokemonCard createWartortle() {
         ArrayList<Attack> attacks = new ArrayList<>();
         attacks.add(createAttack("Salpicadura", Type.WATER, 2, 40));
-        return withType(createPokemon("Wartortle", 80, 1, attacks, false, 2, "Squirtle"), Type.WATER);
+        return withType(createStageOnePokemon("Wartortle", 80, 1, attacks, false, "Squirtle"), Type.WATER);
     }
 
     public static PokemonCard createBlastoise() {
         ArrayList<Attack> attacks = new ArrayList<>();
         attacks.add(createAttack("Hidrobomba", Type.WATER, 3, 100));
-        return withType(createPokemon("Blastoise", 150, 3, attacks, false, 3, "Wartortle"), Type.WATER);
+        return withType(createStageTwoPokemon("Blastoise", 150, 3, attacks, false, "Wartortle"), Type.WATER);
     }
 
     public static PokemonCard createWigglytuff() {
         ArrayList<Attack> attacks = new ArrayList<>();
         attacks.add(createAttack("Bofetón", Type.COLORLESS, 2, 50));
-        return withType(createPokemon("Wigglytuff", 110, 2, attacks, false, 2, "Jigglypuff"), Type.COLORLESS);
+        return withType(createStageOnePokemon("Wigglytuff", 110, 2, attacks, false, "Jigglypuff"), Type.COLORLESS);
     }
 
     public static PokemonCard createGyarados() {
         ArrayList<Attack> attacks = new ArrayList<>();
         attacks.add(createAttack("Hiperrayo", Type.WATER, 4, 100));
-        return withType(createPokemon("Gyarados", 150, 4, attacks, false, 2, "Magikarp"), Type.WATER);
+        return withType(createStageOnePokemon("Gyarados", 150, 4, attacks, false, "Magikarp"), Type.WATER);
     }
     public static PokemonCard createGrowlithe() {
         ArrayList<Attack> attacks = new ArrayList<>();
         attacks.add(createAttack("Mordisco", Type.COLORLESS, 1, 10));
-        return withType(createPokemon("Growlithe", 70, 1, attacks, false), Type.FIRE);
+        return withType(createBasicPokemon("Growlithe", 70, 1, attacks, false), Type.FIRE);
     }
 
     public static PokemonCard createArcanine() {
         ArrayList<Attack> attacks = new ArrayList<>();
         attacks.add(createAttack("Lanzallamas", Type.FIRE, 3, 90));
         // Fase 2 (1 evolución), evoluciona de Growlithe
-        return withType(createPokemon("Arcanine", 130, 2, attacks, false, 2, "Growlithe"), Type.FIRE);
+        return withType(createStageOnePokemon("Arcanine", 130, 2, attacks, false, "Growlithe"), Type.FIRE);
     }
 
     // ---------- TIPO AGUA ----------
     public static PokemonCard createPsyduck() {
         ArrayList<Attack> attacks = new ArrayList<>();
         attacks.add(createAttack("Dolor de Cabeza", Type.WATER, 1, 20));
-        return withType(createPokemon("Psyduck", 60, 1, attacks, false), Type.WATER);
+        return withType(createBasicPokemon("Psyduck", 60, 1, attacks, false), Type.WATER);
     }
 
     public static PokemonCard createGolduck() {
         ArrayList<Attack> attacks = new ArrayList<>();
         attacks.add(createAttack("Rayo Aurora", Type.WATER, 2, 60));
-        return withType(createPokemon("Golduck", 90, 1, attacks, false, 2, "Psyduck"), Type.WATER);
+        return withType(createStageOnePokemon("Golduck", 90, 1, attacks, false, "Psyduck"), Type.WATER);
     }
 
     // ---------- TIPO ELÉCTRICO ----------
     public static PokemonCard createElectabuzz() {
         ArrayList<Attack> attacks = new ArrayList<>();
         attacks.add(createAttack("Puño Trueno", Type.ELECTRIC, 2, 40));
-        return withType(createPokemon("Electabuzz", 80, 1, attacks, false), Type.ELECTRIC);
+        return withType(createBasicPokemon("Electabuzz", 80, 1, attacks, false), Type.ELECTRIC);
     }
 
     // ---------- TIPO PSÍQUICO ----------
     public static PokemonCard createGastly() {
         ArrayList<Attack> attacks = new ArrayList<>();
         attacks.add(createAttack("Lengüetazo", Type.PSYCHIC, 1, 10));
-        return withType(createPokemon("Gastly", 50, 1, attacks, false), Type.PSYCHIC);
+        return withType(createBasicPokemon("Gastly", 50, 1, attacks, false), Type.PSYCHIC);
     }
 
     public static PokemonCard createHaunter() {
         ArrayList<Attack> attacks = new ArrayList<>();
         attacks.add(createAttack("Tinieblas", Type.PSYCHIC, 2, 40));
-        return withType(createPokemon("Haunter", 70, 1, attacks, false, 2, "Gastly"), Type.PSYCHIC);
+        return withType(createStageOnePokemon("Haunter", 70, 1, attacks, false, "Gastly"), Type.PSYCHIC);
     }
 
     public static PokemonCard createGengar() {
         ArrayList<Attack> attacks = new ArrayList<>();
         attacks.add(createAttack("Bola Sombra", Type.PSYCHIC, 3, 80));
-        return withType(createPokemon("Gengar", 130, 2, attacks, false, 3, "Haunter"), Type.PSYCHIC);
+        return withType(createStageTwoPokemon("Gengar", 130, 2, attacks, false, "Haunter"), Type.PSYCHIC);
     }
 
     private static Attack createAttack(String name, Type type, int energyCost, int baseDamage) {
@@ -234,29 +234,31 @@ public final class PokemonCatalog {
         return new Attack(name, type, (byte) energyCost, (short) baseDamage);
     }
 
-    private static PokemonCard createPokemon(String name, int healthPoints, int retreatCost,
+    private static void validatePokemonAttributes(int healthPoints, int retreatCost) {
+    if (healthPoints < 0 || healthPoints > Short.MAX_VALUE
+            || retreatCost < 0 || retreatCost > Byte.MAX_VALUE) {
+        throw new IllegalArgumentException("Los atributos numericos del Pokemon estan fuera de rango.");
+    }
+}
+    private static PokemonCard createBasicPokemon(String name, int healthPoints, int retreatCost,
             ArrayList<Attack> attacks, boolean isEx) {
-        return createPokemon(name, healthPoints, retreatCost, attacks, isEx, 1, null);
-    }
+         validatePokemonAttributes(healthPoints, retreatCost);
+    return new BasicPokemonCard(name, (short) healthPoints, (byte) retreatCost, attacks, isEx);
+}
 
-    private static PokemonCard createPokemon(String name, int healthPoints, int retreatCost,
-            ArrayList<Attack> attacks, boolean isEx, int phase, String evolvesFrom) {
-        if (healthPoints < 0 || healthPoints > Short.MAX_VALUE
-                || retreatCost < 0 || retreatCost > Byte.MAX_VALUE
-                || phase < 1 || phase > 3) {
-            throw new IllegalArgumentException("Los atributos numericos del Pokemon estan fuera de rango.");
-        }
-        if (phase == 1) {
-            return new BasicPokemonCard(name, (short) healthPoints, (byte) retreatCost, attacks, isEx);
-        }
-        if (phase == 2) {
-            return new StageOnePokemonCard(name, (short) healthPoints, (byte) retreatCost,
-                    attacks, isEx, evolvesFrom);
-        }
-        return new StageTwoPokemonCard(name, (short) healthPoints, (byte) retreatCost,
-                attacks, isEx, evolvesFrom);
-    }
+private static PokemonCard createStageOnePokemon(String name, int healthPoints, int retreatCost,
+        ArrayList<Attack> attacks, boolean isEx, String evolvesFrom) {
+    validatePokemonAttributes(healthPoints, retreatCost);
+    return new StageOnePokemonCard(name, (short) healthPoints, (byte) retreatCost,
+            attacks, isEx, evolvesFrom);
+}
 
+private static PokemonCard createStageTwoPokemon(String name, int healthPoints, int retreatCost,
+        ArrayList<Attack> attacks, boolean isEx, String evolvesFrom) {
+    validatePokemonAttributes(healthPoints, retreatCost);
+    return new StageTwoPokemonCard(name, (short) healthPoints, (byte) retreatCost,
+            attacks, isEx, evolvesFrom);
+}
     private static PokemonCard withType(PokemonCard pokemon, Type type) {
         pokemon.setType(type);
         return pokemon;
