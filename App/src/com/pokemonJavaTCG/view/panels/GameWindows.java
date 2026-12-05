@@ -14,6 +14,7 @@ import com.pokemonJavaTCG.view.components.RoundedPanel;
 import com.pokemonJavaTCG.view.data.VisualCardData;
 import com.pokemonJavaTCG.view.data.VisualPokemonData;
 import com.pokemonJavaTCG.view.dialogs.BattleDialogs;
+import com.pokemonJavaTCG.view.dialogs.TutorialDialogs;
 import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Dimension;
@@ -97,11 +98,14 @@ public class GameWindows extends JPanel implements Rescalable {
 
     // Solo se lee el modelo
     private final GameController controller;
+    private final boolean tutorial;
+    private final TutorialDialogs tutorialDialogs = new TutorialDialogs(this);
     private Game game;
 
     public GameWindows(GameController controller, String playerOneName, String playerOneDeck,
-            String playerTwoName, String playerTwoDeck) {
+            String playerTwoName, String playerTwoDeck, boolean tutorial) {
         this.controller = controller;
+        this.tutorial = tutorial;
         this.playerOneName = playerOneName;
         this.playerOneDeck = playerOneDeck;
         this.playerTwoName = playerTwoName;
@@ -144,20 +148,27 @@ public class GameWindows extends JPanel implements Rescalable {
             selectedSlot = pendingBenchSlot;
         }
         field.syncBench(player.getBank(), selectedSlot);
-        field.setPokemon(0, toVisualPokemon(player.getActivePokemon(), energyType));
-        field.setPokemon(1, toVisualPokemon(field.getBenchPokemon(0), energyType));
-        field.setPokemon(2, toVisualPokemon(field.getBenchPokemon(1), energyType));
+        field.setPokemon(0, toVisualPokemon(player.getActivePokemon(), energyType, player.getActiveRetreatCost()));
+        for (int i = 0; i < 2; i++) {
+            PokemonCard pokemon = field.getBenchPokemon(i);
+            if (pokemon == null) {
+                field.setPokemon(i + 1, null);
+            } else {
+                field.setPokemon(i + 1, toVisualPokemon(pokemon, energyType, pokemon.getRetreatCost()));
+            }
+        }
         setPlayerHand(playerNumber, toVisualHand(player.getHand()));
         field.setScore(player.getPrizePoints(), player.getDeck().size());
     }
 
-    private VisualPokemonData toVisualPokemon(PokemonCard pokemon, String energyType) {
+    private VisualPokemonData toVisualPokemon(PokemonCard pokemon, String energyType, int retreatCost) {
         if (pokemon == null) {
             return null;
         }
         return new VisualPokemonData(pokemon.getName(), pokemon.getImagePath(),
                 pokemon.getAudioPath(), pokemon.getHealthPoints(), pokemon.getMaxHealthPoints(),
-                getEnergyDisplayName(energyType), pokemon.getAttachedEnergy(), pokemon.getStageName());
+                energyType, getEnergyDisplayName(energyType), pokemon.getAttachedEnergy(), retreatCost,
+                pokemon.getStageName());
     }
 
     private List<VisualCardData> toVisualHand(Hand hand) {
@@ -380,6 +391,8 @@ public class GameWindows extends JPanel implements Rescalable {
             @Override
             public void actionPerformed(ActionEvent e) {
                 if (game == null || gameFinished) return;
+                showTutorial("Puedes adjuntar una energía de la zona a uno de tus Pokémon por turno. "
+                        + "Pulsa Energía y selecciona tu Pokémon activo o uno de la banca.");
                 toggleActionMode(MODE_ENERGY, energyButton);
             }
         });
@@ -388,8 +401,10 @@ public class GameWindows extends JPanel implements Rescalable {
             @Override
             public void actionPerformed(ActionEvent e) {
                 if (game == null || gameFinished) return;
+                showTutorial("Elige un Pokémon propio y evoluciona con una carta compatible de tu mano. "
+                        + "No se puede evolucionar en el primer turno, ni el turno en que entra o evoluciona.");
                 toggleActionMode(MODE_EVOLVE, evolveButton);
-                if (currentMode.equals(MODE_EVOLVE)) {
+                if (currentMode.equals(MODE_EVOLVE) && !tutorial) {
                     dialogs.showEvolutionInstructions();
                 }
             }
@@ -399,6 +414,8 @@ public class GameWindows extends JPanel implements Rescalable {
             @Override
             public void actionPerformed(ActionEvent e) {
                 if (game == null || gameFinished) return;
+                showTutorial("Elige un Pokémon de la banca para reemplazar al activo. Debes descartar "
+                        + "tantas energías del activo como indique su costo de retirada.");
                 clearSelection();
                 controller.retreat();
             }
@@ -408,6 +425,8 @@ public class GameWindows extends JPanel implements Rescalable {
             @Override
             public void actionPerformed(ActionEvent e) {
                 if (game == null || gameFinished) return;
+                showTutorial("Elige un ataque para dañar al Pokémon activo rival. Necesitas la energía indicada; "
+                        + "solo puedes atacar una vez por turno y quien inicia no ataca en su primer turno.");
                 clearSelection();
                 controller.attack();
             }
@@ -417,6 +436,8 @@ public class GameWindows extends JPanel implements Rescalable {
             @Override
             public void actionPerformed(ActionEvent e) {
                 if (game == null || gameFinished) return;
+                showTutorial("Termina tu turno y pasa el equipo al otro jugador. La energía de la zona no usada "
+                        + "se pierde y los efectos que duran este turno terminan.");
                 clearSelection();
                 controller.endTurn();
             }
@@ -493,6 +514,7 @@ public class GameWindows extends JPanel implements Rescalable {
         if (card instanceof PokemonCard) {
             PokemonCard pokemon = (PokemonCard) card;
             if (!pokemon.isBasicPokemon()) {
+                showTutorial("Las evoluciones se juegan con el botón Evolucionar, no directamente desde la mano.");
                 clearSelection();
                 showWarning("Para usar " + pokemon.getName() + ", toca el botón Evolucionar y luego el Pokémon que quieres evolucionar.");
                 return;
@@ -502,6 +524,7 @@ public class GameWindows extends JPanel implements Rescalable {
                 return;
             }
 
+            showTutorial("Un Pokémon básico puede entrar en una casilla libre de tu banca.");
             clearSelection();
             if (!dialogs.confirmBenchSelection(pokemon.getName())) {
                 return;
@@ -517,6 +540,9 @@ public class GameWindows extends JPanel implements Rescalable {
 
         // Cartas de entrenador u objeto
         clearSelection();
+        if (tutorial) {
+            tutorialDialogs.showCard(card);
+        }
         if (dialogs.confirmCard(card.getName())) {
             controller.playCard(card);
         }
@@ -675,6 +701,12 @@ public class GameWindows extends JPanel implements Rescalable {
 
     private void showWarning(String message) {
         dialogs.showWarning(message);
+    }
+
+    private void showTutorial(String message) {
+        if (tutorial) {
+            tutorialDialogs.show(message);
+        }
     }
 
     // =========================================================
