@@ -213,6 +213,9 @@ public class Player {
         if (bank == null || bank.isEmpty()) {
             return "No tienes Pokémon en la banca para reemplazar a " + activePokemon.getName() + ".";
         }
+        if (hand == null) {
+            return "No tienes una mano disponible para recibir al Pokémon retirado.";
+        }
         if (replacement == null || !bank.contains(replacement)) {
             return "Elige uno de tus Pokémon de la banca.";
         }
@@ -231,8 +234,9 @@ public class Player {
 
         activePokemon.setAttachedEnergy(
                 (byte) Math.max(0, activePokemon.getAttachedEnergy() - retreatCost));
-        int replacementIndex = bank.indexOf(replacement);
-        bank.set(replacementIndex, activePokemon);
+        bank.remove(replacement);
+        pokemonEligibleToEvolve.remove(activePokemon);
+        hand.addCard(activePokemon);
         activePokemon = replacement;
         activeRetreatCostReduced = false;
         return true;

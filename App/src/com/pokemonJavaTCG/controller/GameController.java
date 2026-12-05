@@ -134,20 +134,31 @@ public class GameController {
             return false;
         }
 
-        PokemonCard replacement = view.choosePokemon("¿Qué Pokémon de la banca reemplaza a " + active.getName()
-                + "? (costo: " + current.getActiveRetreatCost() + " energía)",
-                new ArrayList<>(current.getBank()), true);
-        if (replacement == null) {
-            return false;
-        }
-        String error = current.getRetreatError(replacement);
+        String error = current.getRetreatError(current.getBank().get(0));
         if (error != null) {
             view.showError(error);
             return false;
         }
 
-        current.retreatActive(replacement);
-        view.showEvent(current.getName() + " retira a " + active.getName() + " y entra " + replacement.getName() + ".");
+        PokemonCard replacement = view.choosePokemon("Selecciona el Pokémon de la banca que será el nuevo activo."
+                + "\n" + active.getName() + " volverá a tu mano; costo: "
+                + current.getActiveRetreatCost() + " energía(s).",
+                new ArrayList<>(current.getBank()), true);
+        if (replacement == null) {
+            return false;
+        }
+        error = current.getRetreatError(replacement);
+        if (error != null) {
+            view.showError(error);
+            return false;
+        }
+
+        if (!current.retreatActive(replacement)) {
+            view.showError("No se pudo retirar a " + active.getName() + ".");
+            return false;
+        }
+        view.showEvent(current.getName() + " devuelve a " + active.getName() + " a su mano y "
+                + replacement.getName() + " pasa a ser el Pokémon activo.");
         view.showState(game);
         return true;
     }

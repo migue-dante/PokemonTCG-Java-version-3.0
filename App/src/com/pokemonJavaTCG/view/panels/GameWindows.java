@@ -3,6 +3,7 @@ package com.pokemonJavaTCG.view.panels;
 import com.pokemonJavaTCG.controller.GameController;
 import com.pokemonJavaTCG.util.ResourceManager;
 import com.pokemonJavaTCG.view.Rescalable;
+import com.pokemonJavaTCG.view.BattleBackgroundManager;
 import com.pokemonJavaTCG.view.ScaleManager;
 import com.pokemonJavaTCG.view.ThemeManager;
 import com.pokemonJavaTCG.view.audio.BackgroundMusic;
@@ -23,7 +24,7 @@ import java.awt.Graphics;
 import java.awt.Image;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.net.URL;
+import java.beans.PropertyChangeListener;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.BorderFactory;
@@ -45,7 +46,6 @@ public class GameWindows extends JPanel implements Rescalable {
 
     private final BattleDialogs dialogs = new BattleDialogs(this);
     // Rutas y colores
-    private static final String BG_PATH = "/images/backgrounds/Bosque_Verde_HGSS.png";
     private static final String LOGO3_PATH = "/images/windowsAccessories/logo3.png";
     private static final String ENERGY_BASE_PATH = "/images/typesPokemons/typesEnergy/";
 
@@ -61,6 +61,7 @@ public class GameWindows extends JPanel implements Rescalable {
 
     // Componentes visuales
     private Image backgroundImage;
+    private final PropertyChangeListener backgroundListener = event -> loadBackground();
     private JPanel topRedBar;
     private JPanel bottomRedBar;
     private JLabel turnLabel;
@@ -207,12 +208,21 @@ public class GameWindows extends JPanel implements Rescalable {
     // =========================================================
 
     private void loadBackground() {
-        URL resourceUrl = ResourceManager.findResource(BG_PATH);
-        if (resourceUrl != null) {
-            backgroundImage = new ImageIcon(resourceUrl).getImage();
-        } else {
-            System.err.println("Background resource not found: " + BG_PATH);
-        }
+        backgroundImage = BattleBackgroundManager.getInstance().getImage();
+        repaint();
+    }
+
+    @Override
+    public void addNotify() {
+        super.addNotify();
+        BattleBackgroundManager.getInstance().addChangeListener(backgroundListener);
+        loadBackground();
+    }
+
+    @Override
+    public void removeNotify() {
+        BattleBackgroundManager.getInstance().removeChangeListener(backgroundListener);
+        super.removeNotify();
     }
 
     @Override
@@ -415,7 +425,8 @@ public class GameWindows extends JPanel implements Rescalable {
             public void actionPerformed(ActionEvent e) {
                 if (game == null || gameFinished) return;
                 showTutorial("Elige un Pokémon de la banca para reemplazar al activo. Debes descartar "
-                        + "tantas energías del activo como indique su costo de retirada.");
+                        + "tantas energías del activo como indique su costo de retirada. El Pokémon retirado "
+                        + "vuelve a tu mano con sus PS y energías restantes.");
                 clearSelection();
                 controller.retreat();
             }

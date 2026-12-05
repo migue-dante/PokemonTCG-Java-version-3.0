@@ -2,6 +2,7 @@ package com.pokemonJavaTCG.view.dialogs;
 
 import com.pokemonJavaTCG.util.ResourceManager;
 import com.pokemonJavaTCG.view.PrincipalWindows;
+import com.pokemonJavaTCG.view.BattleBackgroundManager;
 import com.pokemonJavaTCG.view.ThemeManager;
 import com.pokemonJavaTCG.view.audio.AudioManager;
 import com.pokemonJavaTCG.view.components.RoundedPanel;
@@ -10,16 +11,22 @@ import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Font;
+import java.awt.Component;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.io.IOException;
+import java.util.List;
+import javax.swing.DefaultListCellRenderer;
 import javax.swing.ImageIcon;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JList;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JSlider;
 import javax.swing.SwingConstants;
@@ -191,6 +198,71 @@ public class SettingsDialog extends JDialog {
             }
         });
         panel.add(themeCombo);
+
+        JLabel backgroundLabel = new JLabel("Fondo de batalla");
+        backgroundLabel.setFont(new Font("SansSerif", Font.BOLD, 16));
+        backgroundLabel.setBounds(24, 195, 220, 25);
+        panel.add(backgroundLabel);
+
+        BattleBackgroundManager backgrounds = BattleBackgroundManager.getInstance();
+        final JComboBox<String> backgroundCombo = new JComboBox<>();
+        backgroundCombo.setFont(new Font("SansSerif", Font.BOLD, 12));
+        backgroundCombo.setBackground(Color.WHITE);
+        backgroundCombo.setBounds(24, 226, 280, 30);
+        backgroundCombo.setRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(JList<?> list, Object value, int index,
+                    boolean selected, boolean focus) {
+                String name = value == null ? "Selecciona un fondo" : value.toString();
+                name = name.substring(name.lastIndexOf('/') + 1).replace('_', ' ');
+                return super.getListCellRendererComponent(list, name, index, selected, focus);
+            }
+        });
+        try {
+            List<String> options = backgrounds.getAvailableBackgrounds();
+            for (String option : options) {
+                backgroundCombo.addItem(option);
+            }
+            if (options.isEmpty()) {
+                backgroundCombo.setEnabled(false);
+                backgroundCombo.setToolTipText("No se encontraron imágenes de fondo.");
+                JLabel emptyLabel = new JLabel("No se encontraron imágenes de fondo.");
+                emptyLabel.setFont(new Font("SansSerif", Font.PLAIN, 11));
+                emptyLabel.setBounds(24, 258, 280, 18);
+                panel.add(emptyLabel);
+            } else {
+                if (options.contains(backgrounds.getCurrentPath())) {
+                    backgroundCombo.setSelectedItem(backgrounds.getCurrentPath());
+                } else {
+                    backgroundCombo.setSelectedIndex(-1);
+                }
+            }
+        } catch (IOException exception) {
+            backgroundCombo.setEnabled(false);
+            JOptionPane.showMessageDialog(this, "No se pudieron cargar los fondos: " + exception.getMessage(),
+                    "Configuraciones", JOptionPane.WARNING_MESSAGE);
+        }
+        backgroundCombo.addActionListener(e -> {
+            String selected = (String) backgroundCombo.getSelectedItem();
+            if (selected == null || selected.equals(backgrounds.getCurrentPath())) {
+                return;
+            }
+            try {
+                backgrounds.setBackground(selected);
+            } catch (IOException exception) {
+                JOptionPane.showMessageDialog(this, exception.getMessage(), "Fondo de batalla",
+                        JOptionPane.WARNING_MESSAGE);
+                int previousIndex = -1;
+                for (int i = 0; i < backgroundCombo.getItemCount(); i++) {
+                    if (backgroundCombo.getItemAt(i).equals(backgrounds.getCurrentPath())) {
+                        previousIndex = i;
+                        break;
+                    }
+                }
+                backgroundCombo.setSelectedIndex(previousIndex);
+            }
+        });
+        panel.add(backgroundCombo);
 
         return panel;
     }
