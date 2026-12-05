@@ -54,6 +54,8 @@ Para salir en cualquier momento usa el botón **X** de la esquina superior derec
 
 En el botón de **configuración** de la barra superior puedes activar o desactivar **Pantalla completa** en cualquier pantalla. La ventana se adapta al monitor y vuelve a su tamaño y posición anteriores al desactivarla. También puedes cambiar el tema de las barras y ajustar el sonido.
 
+En **Configuraciones → Imagen → Fondo de batalla** puedes elegir el fondo del tablero; el cambio se aplica también durante una partida y se conserva mientras el juego esté abierto. Las imágenes compatibles añadidas directamente a `App/resources/images/backgrounds` aparecen automáticamente al abrir de nuevo la configuración. Los recursos empaquetados en un JAR también se detectan.
+
 ### Menú y tutorial
 
 En el menú principal puedes pulsar las tres Poké Balls para revelar a Bulbasaur, Charmander y Squirtle en posiciones aleatorias, sin repetirlos. Al revelar un Pokémon o volver a pulsarlo se reproduce su grito.
@@ -108,11 +110,13 @@ Después puedes hacer las acciones en el orden que quieras. Cada una tiene sus l
 | **Jugar una carta de entrenador u objeto** | Toca la carta en tu mano y confirma. **Poción** cura al Pokémon activo. Con **Misty**, eliges en una ventana a cuál de tus Pokémon de Agua le das la energía. | Los **objetos** no tienen límite por turno; de las cartas de **soporte** solo puedes jugar **1 por turno**. |
 | **Colocar un Pokémon en la banca** | Toca un Pokémon **básico** de tu mano, confirma y luego toca una casilla **vacía** de tu banca. | La banca admite **máximo 2**. Las cartas de evolución no se pueden poner en la banca. |
 | **Evolucionar** | Pulsa **Evolucionar** y luego toca el Pokémon que quieres evolucionar. El juego busca en tu mano la carta de evolución que le corresponde. | Ver la sección **Evolución**. |
-| **Retirar el Pokémon activo** | Pulsa **Retirada** y elige qué Pokémon de la banca pasa a ser el activo. La ventana muestra el costo. | Debes pagar el **costo de retirada**: se descartan esa cantidad de energías del Pokémon que se retira. |
+| **Retirar el Pokémon activo** | Pulsa **Retirada** y elige qué Pokémon de la banca pasa a ser el activo. El Pokémon retirado vuelve a tu mano conservando sus PS y las energías restantes. | Necesitas un Pokémon en la banca y pagar el **costo de retirada**: se descartan esa cantidad de energías del Pokémon que se retira. |
 | **Atacar** | Pulsa **Atacar** y elige uno de los ataques de tu Pokémon activo. Cada ataque muestra su daño y su costo. | Necesitas tener adjuntas **al menos tantas energías como cuesta el ataque** (las energías no se gastan al atacar). Solo puedes atacar **1 vez por turno**, y **el jugador que empieza la partida no puede atacar en su primer turno**. |
 | **Pasar turno** | Pulsa **Pasar turno**. | — |
 
 **Turbo Velocidad** reduce en 1 el costo de retirada del activo durante el turno y la tarjeta muestra el costo reducido. Al terminar el turno o retirar al Pokémon, la reducción se elimina.
+
+Si el Pokémon retirado es una evolución, vuelve a la mano como carta de evolución y no puede colocarse directamente en la banca. Si un Pokémon básico retirado vuelve a entrar en juego, no puede evolucionar hasta un turno posterior.
 
 Si intentas algo que no se puede hacer en ese momento, el juego te explica por qué. Por ejemplo: *"Snorlax no tiene la energía necesaria para Golpe Cuerpo"* o *"No puedes evolucionar en tu primer turno"*.
 

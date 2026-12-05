@@ -6,7 +6,18 @@ import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.net.MalformedURLException;
+import java.net.JarURLConnection;
+import java.net.URISyntaxException;
 import java.net.URL;
+import java.io.File;
+import java.util.ArrayList;
+import java.util.Enumeration;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.jar.JarEntry;
+import java.util.jar.JarFile;
+import java.util.stream.Stream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -14,6 +25,8 @@ import javax.imageio.ImageIO;
 import javax.swing.ImageIcon;
 
 public final class ResourceManager {
+
+    private static final String[] RESOURCE_ROOTS = {"App/resources", "resources", "../resources"};
 
     private ResourceManager() {
     }
@@ -31,7 +44,7 @@ public final class ResourceManager {
         if (path.startsWith("/")) {
             relative = path.substring(1);
         }
-        for (String root : new String[] {"App/resources", "resources", "../resources"}) {
+        for (String root : RESOURCE_ROOTS) {
             Path file = Paths.get(root, relative);
             if (Files.isRegularFile(file)) {
                 try {
@@ -42,6 +55,67 @@ public final class ResourceManager {
             }
         }
         return null;
+    }
+
+    public static List<String> listResources(String directory) throws IOException {
+        String relative = directory.startsWith("/") ? directory.substring(1) : directory;
+        if (!relative.endsWith("/")) {
+            relative += "/";
+        }
+        Set<String> resources = new TreeSet<>();
+        Enumeration<URL> urls = ResourceManager.class.getClassLoader().getResources(relative);
+        while (urls.hasMoreElements()) {
+            URL url = urls.nextElement();
+            if ("file".equals(url.getProtocol())) {
+                try {
+                    addDirectoryResources(Paths.get(url.toURI()), relative, resources);
+                } catch (URISyntaxException exception) {
+                    throw new IOException("Ruta de recursos inválida: " + url, exception);
+                }
+            } else if ("jar".equals(url.getProtocol())) {
+                JarURLConnection connection = (JarURLConnection) url.openConnection();
+                connection.setUseCaches(false);
+                try (JarFile jar = connection.getJarFile()) {
+                    addJarResources(jar, relative, resources);
+                }
+            }
+        }
+        // Some JARs omit directory entries, so their contents cannot be found by getResources(directory).
+        for (String entry : System.getProperty("java.class.path", "").split(File.pathSeparator)) {
+            Path path = Paths.get(entry.isEmpty() ? "." : entry);
+            if (Files.isRegularFile(path) && entry.toLowerCase(java.util.Locale.ROOT).endsWith(".jar")) {
+                try (JarFile jar = new JarFile(path.toFile())) {
+                    addJarResources(jar, relative, resources);
+                }
+            }
+        }
+        for (String root : RESOURCE_ROOTS) {
+            addDirectoryResources(Paths.get(root, relative), relative, resources);
+        }
+        return new ArrayList<>(resources);
+    }
+
+    private static void addDirectoryResources(Path directory, String prefix, Set<String> resources)
+            throws IOException {
+        if (!Files.isDirectory(directory)) {
+            return;
+        }
+        try (Stream<Path> files = Files.list(directory)) {
+            files.filter(Files::isRegularFile)
+                    .forEach(file -> resources.add("/" + prefix + file.getFileName()));
+        }
+    }
+
+    private static void addJarResources(JarFile jar, String prefix, Set<String> resources) {
+        Enumeration<JarEntry> entries = jar.entries();
+        while (entries.hasMoreElements()) {
+            JarEntry entry = entries.nextElement();
+            String name = entry.getName();
+            if (!entry.isDirectory() && name.startsWith(prefix)
+                    && name.indexOf('/', prefix.length()) < 0) {
+                resources.add("/" + name);
+            }
+        }
     }
 
     public static ImageIcon loadIcon(String path, int maxWidth, int maxHeight) {
