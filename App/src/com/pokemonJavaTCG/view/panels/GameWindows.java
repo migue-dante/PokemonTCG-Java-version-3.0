@@ -2,23 +2,26 @@ package com.pokemonJavaTCG.view.panels;
 
 import com.pokemonJavaTCG.controller.GameController;
 import com.pokemonJavaTCG.util.ResourceManager;
+import com.pokemonJavaTCG.view.Rescalable;
+import com.pokemonJavaTCG.view.ScaleManager;
 import com.pokemonJavaTCG.view.ThemeManager;
 import com.pokemonJavaTCG.view.audio.BackgroundMusic;
 import com.pokemonJavaTCG.view.audio.AudioManager;
+import com.pokemonJavaTCG.view.components.HandPanel;
+import com.pokemonJavaTCG.view.components.PlayerFieldPanel;
 import com.pokemonJavaTCG.view.components.PokemonSlotPanel;
 import com.pokemonJavaTCG.view.components.RoundedPanel;
+import com.pokemonJavaTCG.view.data.VisualCardData;
+import com.pokemonJavaTCG.view.data.VisualPokemonData;
 import com.pokemonJavaTCG.view.dialogs.BattleDialogs;
 import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Image;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
@@ -35,11 +38,9 @@ import com.pokemonJavaTCG.model.battlesystem.Game;
 import com.pokemonJavaTCG.model.battlesystem.Hand;
 import com.pokemonJavaTCG.model.battlesystem.Player;
 import com.pokemonJavaTCG.model.cards.AbstractCard;
-import com.pokemonJavaTCG.model.cards.Attack;
 import com.pokemonJavaTCG.model.cards.PokemonCard;
-import com.pokemonJavaTCG.model.cards.TrainerCard;
 
-public class GameWindows extends JPanel {
+public class GameWindows extends JPanel implements Rescalable {
 
     private final BattleDialogs dialogs = new BattleDialogs(this);
     // Rutas y colores
@@ -59,19 +60,15 @@ public class GameWindows extends JPanel {
 
     // Componentes visuales
     private Image backgroundImage;
-    private JLabel playerTwoScoreLabel;
-    private JLabel playerOneScoreLabel;
+    private JPanel topRedBar;
+    private JPanel bottomRedBar;
     private JLabel turnLabel;
     private JTextArea eventLogArea;
 
-    private PokemonSlotPanel playerTwoActiveSlot;
-    private PokemonSlotPanel playerTwoBenchSlotOne;
-    private PokemonSlotPanel playerTwoBenchSlotTwo;
-    private PokemonSlotPanel playerOneActiveSlot;
-    private PokemonSlotPanel playerOneBenchSlotOne;
-    private PokemonSlotPanel playerOneBenchSlotTwo;
+    private PlayerFieldPanel playerOneField;
+    private PlayerFieldPanel playerTwoField;
 
-    private JPanel handCardsPanel;
+    private HandPanel handCardsPanel;
     private JButton energyButton;
     private JButton evolveButton;
     private JButton attackButton;
@@ -84,10 +81,6 @@ public class GameWindows extends JPanel {
     private String playerOneDeck;
     private String playerTwoName;
     private String playerTwoDeck;
-    private int playerOnePoints = 0;
-    private int playerTwoPoints = 0;
-    private int playerOneDeckCount = 0;
-    private int playerTwoDeckCount = 0;
     private boolean gameFinished;
     private int currentPlayer = 1;
     private boolean fieldEnergyAvailable = true;
@@ -95,8 +88,6 @@ public class GameWindows extends JPanel {
 
     private List<VisualCardData> playerOneHand = new ArrayList<>();
     private List<VisualCardData> playerTwoHand = new ArrayList<>();
-    private PokemonCard[] playerOneBenchOrder = new PokemonCard[2];
-    private PokemonCard[] playerTwoBenchOrder = new PokemonCard[2];
     private int pendingBenchSlot = -1;
 
     private String currentMode = MODE_NONE;
@@ -131,8 +122,8 @@ public class GameWindows extends JPanel {
         if (game == null || game.getCurrentPlayer() == null) {
             return;
         }
-        loadPlayerField(1, game.getPlayerOne(), playerOneDeck, playerOneBenchOrder);
-        loadPlayerField(2, game.getPlayerTwo(), playerTwoDeck, playerTwoBenchOrder);
+        loadPlayerField(1, game.getPlayerOne(), playerOneDeck, playerOneField);
+        loadPlayerField(2, game.getPlayerTwo(), playerTwoDeck, playerTwoField);
         pendingBenchSlot = -1;
 
         if (game.getCurrentPlayer() == game.getPlayerOne()) {
@@ -146,88 +137,33 @@ public class GameWindows extends JPanel {
         updateTurnVisualState();
     }
 
-    private void loadPlayerField(int playerNumber, Player player, String deckName, PokemonCard[] benchOrder) {
+    private void loadPlayerField(int playerNumber, Player player, String deckName, PlayerFieldPanel field) {
         String energyType = mapDeckToEnergy(deckName);
-        syncBenchSlots(player.getBank(), benchOrder);
-
-        setPokemonSlot(playerNumber, 0, toVisualPokemon(player.getActivePokemon(), energyType));
-        setPokemonSlot(playerNumber, 1, toVisualPokemon(benchOrder[0], energyType));
-        setPokemonSlot(playerNumber, 2, toVisualPokemon(benchOrder[1], energyType));
+        int selectedSlot = -1;
+        if (player == game.getCurrentPlayer()) {
+            selectedSlot = pendingBenchSlot;
+        }
+        field.syncBench(player.getBank(), selectedSlot);
+        field.setPokemon(0, toVisualPokemon(player.getActivePokemon(), energyType));
+        field.setPokemon(1, toVisualPokemon(field.getBenchPokemon(0), energyType));
+        field.setPokemon(2, toVisualPokemon(field.getBenchPokemon(1), energyType));
         setPlayerHand(playerNumber, toVisualHand(player.getHand()));
-        if (playerNumber == 1) {
-            playerOneDeckCount = player.getDeck().size();
-        } else {
-            playerTwoDeckCount = player.getDeck().size();
-        }
-        setPlayerPoints(playerNumber, player.getPrizePoints());
-    }
-
-    // Ubicar banca en pantalla
-    private void syncBenchSlots(ArrayList<PokemonCard> bank, PokemonCard[] benchOrder) {
-        List<Integer> freedSlots = new ArrayList<>();
-        for (int i = 0; i < benchOrder.length; i++) {
-            if (benchOrder[i] != null && !bank.contains(benchOrder[i])) {
-                benchOrder[i] = null;
-                freedSlots.add(i);
-            }
-        }
-        for (PokemonCard pokemon : bank) {
-            if (benchOrder[0] == pokemon || benchOrder[1] == pokemon) {
-                continue;
-            }
-            int slot;
-            if (!freedSlots.isEmpty()) {
-                slot = freedSlots.remove(0);
-            } else if (pendingBenchSlot >= 0 && benchOrder[pendingBenchSlot] == null) {
-                slot = pendingBenchSlot;
-            } else if (benchOrder[0] == null) {
-                slot = 0;
-            } else {
-                slot = 1;
-            }
-            benchOrder[slot] = pokemon;
-        }
+        field.setScore(player.getPrizePoints(), player.getDeck().size());
     }
 
     private VisualPokemonData toVisualPokemon(PokemonCard pokemon, String energyType) {
         if (pokemon == null) {
             return null;
         }
-        ArrayList<Attack> attackList = pokemon.getAttacks();
-        String[] attackNames = new String[attackList.size()];
-        int[] attackDamages = new int[attackList.size()];
-        int[] energyCosts = new int[attackList.size()];
-        for (int i = 0; i < attackList.size(); i++) {
-            attackNames[i] = attackList.get(i).getName();
-            attackDamages[i] = attackList.get(i).getBaseDamage();
-            energyCosts[i] = attackList.get(i).getEnergyCost();
-        }
-
-        VisualPokemonData data = new VisualPokemonData(pokemon.getName(), pokemon.getImagePath(),
+        return new VisualPokemonData(pokemon.getName(), pokemon.getImagePath(),
                 pokemon.getAudioPath(), pokemon.getHealthPoints(), pokemon.getMaxHealthPoints(),
-                pokemon.getRetreatCost(), attackNames, attackDamages, energyCosts);
-        data.energyType = energyType;
-        data.energyDisplayName = getEnergyDisplayName(energyType);
-        data.energyCount = pokemon.getAttachedEnergy();
-        data.stage = pokemon.getStageName();
-        return data;
+                getEnergyDisplayName(energyType), pokemon.getAttachedEnergy(), pokemon.getStageName());
     }
 
     private List<VisualCardData> toVisualHand(Hand hand) {
         List<VisualCardData> visualHand = new ArrayList<>();
         for (AbstractCard card : hand.getCards()) {
-            if (card instanceof PokemonCard) {
-                PokemonCard pokemon = (PokemonCard) card;
-                VisualPokemonData pokemonData = toVisualPokemon(pokemon, "");
-                visualHand.add(new VisualCardData(pokemon.getName(), "POKEMON", pokemon.getImagePath(),
-                        pokemon.getEvolvesFrom(), pokemonData));
-            } else {
-                String category = "OBJETO";
-                if (card instanceof TrainerCard) {
-                    category = "ENTRENADOR";
-                }
-                visualHand.add(new VisualCardData(card.getName(), category, buildSpritePath(card), null, null));
-            }
+            visualHand.add(new VisualCardData(card.getName(), buildSpritePath(card)));
         }
         return visualHand;
     }
@@ -271,8 +207,9 @@ public class GameWindows extends JPanel {
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
-        if (backgroundImage != null) {
-            g.drawImage(backgroundImage, 0, 26, getWidth(), 418, this);
+        if (backgroundImage != null && topRedBar != null && bottomRedBar != null) {
+            int top = topRedBar.getHeight();
+            g.drawImage(backgroundImage, 0, top, getWidth(), bottomRedBar.getY() - top, this);
         }
     }
 
@@ -281,12 +218,12 @@ public class GameWindows extends JPanel {
         setPreferredSize(new Dimension(800, 500));
 
         // Barras superior e inferior
-        JPanel topRedBar = new JPanel();
+        topRedBar = new JPanel();
         ThemeManager.getInstance().registerBarPanel(topRedBar);
         topRedBar.setBounds(0, 0, 800, 26);
         add(topRedBar);
 
-        JPanel bottomRedBar = new JPanel();
+        bottomRedBar = new JPanel();
         ThemeManager.getInstance().registerBarPanel(bottomRedBar);
         bottomRedBar.setLayout(null);
         bottomRedBar.setBounds(0, 444, 800, 56);
@@ -312,6 +249,7 @@ public class GameWindows extends JPanel {
         fieldEnergyPanel.add(fieldEnergyTextLabel);
 
         fieldEnergyIconLabel = new JLabel("", SwingConstants.CENTER);
+        fieldEnergyIconLabel.putClientProperty(ScaleManager.DYNAMIC_ICON_KEY, Boolean.TRUE);
         fieldEnergyIconLabel.setFont(new Font("SansSerif", Font.BOLD, 11));
         fieldEnergyIconLabel.setBounds(130, 8, 56, 24);
         fieldEnergyPanel.add(fieldEnergyIconLabel);
@@ -321,16 +259,6 @@ public class GameWindows extends JPanel {
         bottomRedBar.add(endTurnButton);
 
         // Marcadores y turno
-        RoundedPanel playerTwoScorePanel = new RoundedPanel(25, CARD_COLOR);
-        playerTwoScorePanel.setLayout(null);
-        playerTwoScorePanel.setBounds(12, 32, 205, 34);
-        add(playerTwoScorePanel);
-
-        playerTwoScoreLabel = new JLabel(playerTwoName + ": 0/3", SwingConstants.CENTER);
-        playerTwoScoreLabel.setFont(new Font("SansSerif", Font.BOLD, 17));
-        playerTwoScoreLabel.setBounds(5, 4, 195, 26);
-        playerTwoScorePanel.add(playerTwoScoreLabel);
-
         RoundedPanel turnPanel = new RoundedPanel(20, BLUE_COLOR);
         turnPanel.setLayout(null);
         turnPanel.setBounds(305, 34, 190, 30);
@@ -342,31 +270,18 @@ public class GameWindows extends JPanel {
         turnLabel.setBounds(5, 3, 180, 24);
         turnPanel.add(turnLabel);
 
-        RoundedPanel playerOneScorePanel = new RoundedPanel(25, CARD_COLOR);
-        playerOneScorePanel.setLayout(null);
-        playerOneScorePanel.setBounds(583, 32, 205, 34);
-        add(playerOneScorePanel);
-
-        playerOneScoreLabel = new JLabel(playerOneName + ": 0/3", SwingConstants.CENTER);
-        playerOneScoreLabel.setFont(new Font("SansSerif", Font.BOLD, 17));
-        playerOneScoreLabel.setBounds(5, 4, 195, 26);
-        playerOneScorePanel.add(playerOneScoreLabel);
-
-        // Espacios del jugador 2 (izquierda)
-        playerTwoBenchSlotOne = createPokemonSlot(2, 1, 15, 74, 158, 84);
-        playerTwoBenchSlotTwo = createPokemonSlot(2, 2, 15, 165, 158, 84);
-        addFieldLabel("Pokémon en banca", 32, 253, 124);
-
-        playerTwoActiveSlot = createPokemonSlot(2, 0, 188, 130, 168, 92);
-        addFieldLabel("Pokémon activo", 217, 226, 110);
-
-        // Espacios del jugador 1 (derecha)
-        playerOneActiveSlot = createPokemonSlot(1, 0, 444, 130, 168, 92);
-        addFieldLabel("Pokémon activo", 473, 226, 110);
-
-        playerOneBenchSlotOne = createPokemonSlot(1, 1, 627, 74, 158, 84);
-        playerOneBenchSlotTwo = createPokemonSlot(1, 2, 627, 165, 158, 84);
-        addFieldLabel("Pokémon en banca", 644, 253, 124);
+        PlayerFieldPanel.SlotClickListener slotListener = new PlayerFieldPanel.SlotClickListener() {
+            @Override
+            public void slotClicked(PokemonSlotPanel slot) {
+                handleFieldSlotClick(slot);
+            }
+        };
+        playerTwoField = new PlayerFieldPanel(2, playerTwoName, slotListener);
+        playerTwoField.setBounds(0, 32, 356, 241);
+        add(playerTwoField);
+        playerOneField = new PlayerFieldPanel(1, playerOneName, slotListener);
+        playerOneField.setBounds(444, 32, 356, 241);
+        add(playerOneField);
 
         // Registro de eventos
         RoundedPanel eventLogPanel = new RoundedPanel(20, CARD_COLOR);
@@ -397,8 +312,12 @@ public class GameWindows extends JPanel {
         handContainerPanel.setBounds(15, 360, 590, 76);
         add(handContainerPanel);
 
-        handCardsPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 6));
-        handCardsPanel.setOpaque(false);
+        handCardsPanel = new HandPanel(new HandPanel.CardClickListener() {
+            @Override
+            public void cardClicked(int index, JLabel label) {
+                handleHandCardClick(index, label);
+            }
+        });
 
         JScrollPane handScrollPane = new JScrollPane(handCardsPanel);
         handScrollPane.setOpaque(false);
@@ -428,19 +347,6 @@ public class GameWindows extends JPanel {
 
         configureButtonActions();
         updateTurnVisualState();
-    }
-
-    private PokemonSlotPanel createPokemonSlot(int owner, int slotType, int x, int y, int width, int height) {
-        final PokemonSlotPanel slot = new PokemonSlotPanel(owner, slotType, CARD_COLOR);
-        slot.setBounds(x, y, width, height);
-        slot.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent e) {
-                handleFieldSlotClick(slot);
-            }
-        });
-        add(slot);
-        return slot;
     }
 
     private void addFieldLabel(String text, int x, int y, int width) {
@@ -547,7 +453,7 @@ public class GameWindows extends JPanel {
         }
 
         if (slot.getData() != null) {
-            AudioManager.getInstance().playEffect(slot.getData().audioPath);
+            AudioManager.getInstance().playEffect(slot.getData().getAudioPath());
         }
     }
 
@@ -650,7 +556,7 @@ public class GameWindows extends JPanel {
             turnLabel.setText("Turno: " + getCurrentPlayerName());
         }
         updateFieldEnergyIcon();
-        refreshHandVisual();
+        handCardsPanel.setCards(getCurrentHand());
     }
 
     private void updateFieldEnergyIcon() {
@@ -660,7 +566,9 @@ public class GameWindows extends JPanel {
             return;
         }
         fieldEnergyIconLabel.setText("");
-        ImageIcon icon = ResourceManager.loadIcon(ENERGY_BASE_PATH + currentFieldEnergy + ".png", 52, 22);
+        ScaleManager scale = ScaleManager.getInstance();
+        ImageIcon icon = ResourceManager.loadIcon(ENERGY_BASE_PATH + currentFieldEnergy + ".png",
+                scale.scaleMin(52), scale.scaleMin(22));
         if (icon != null) {
             fieldEnergyIconLabel.setIcon(icon);
         } else {
@@ -668,18 +576,9 @@ public class GameWindows extends JPanel {
         }
     }
 
-    private void updateScoreMarkers() {
-        playerOneScoreLabel.setText(playerOneName + ": " + playerOnePoints + "/3 · Mazo " + playerOneDeckCount);
-        playerTwoScoreLabel.setText(playerTwoName + ": " + playerTwoPoints + "/3 · Mazo " + playerTwoDeckCount);
-        playerOneScoreLabel.setToolTipText(playerOneScoreLabel.getText());
-        playerTwoScoreLabel.setToolTipText(playerTwoScoreLabel.getText());
-    }
-
     // Pantalla de cambio
     public void showTurnTransition(String nextPlayerName) {
-        handCardsPanel.removeAll();
-        handCardsPanel.revalidate();
-        handCardsPanel.repaint();
+        handCardsPanel.clearCards();
         turnLabel.setText("Cambio de turno");
 
         String[] options = {"Continuar"};
@@ -713,53 +612,25 @@ public class GameWindows extends JPanel {
         eventLogArea.setCaretPosition(eventLogArea.getDocument().getLength());
     }
 
-    private void refreshHandVisual() {
-        handCardsPanel.removeAll();
-        List<VisualCardData> currentHand = getCurrentHand();
-
-        for (int i = 0; i < currentHand.size(); i++) {
-            final int index = i;
-            VisualCardData card = currentHand.get(i);
-            final JLabel spriteLabel = new JLabel();
-            spriteLabel.setPreferredSize(new Dimension(54, 54));
-            spriteLabel.setHorizontalAlignment(SwingConstants.CENTER);
-            spriteLabel.setCursor(new Cursor(Cursor.HAND_CURSOR));
-            spriteLabel.setToolTipText(card.name);
-
-            ImageIcon icon = ResourceManager.loadSprite(card.spritePath, 50, 50);
-            if (icon != null) {
-                spriteLabel.setIcon(icon);
-            } else {
-                spriteLabel.setText(card.name);
-            }
-
-            spriteLabel.addMouseListener(new MouseAdapter() {
-                @Override
-                public void mouseClicked(MouseEvent e) {
-                    handleHandCardClick(index, spriteLabel);
-                }
-            });
-            handCardsPanel.add(spriteLabel);
-        }
-
-        handCardsPanel.revalidate();
-        handCardsPanel.repaint();
+    @Override
+    public void onScaleChanged() {
+        updateFieldEnergyIcon();
     }
 
     private PokemonCard getPokemonInSlot(PokemonSlotPanel slot) {
         Player owner;
-        PokemonCard[] benchOrder;
+        PlayerFieldPanel field;
         if (slot.getOwner() == 1) {
             owner = game.getPlayerOne();
-            benchOrder = playerOneBenchOrder;
+            field = playerOneField;
         } else {
             owner = game.getPlayerTwo();
-            benchOrder = playerTwoBenchOrder;
+            field = playerTwoField;
         }
         if (slot.getSlotType() == 0) {
             return owner.getActivePokemon();
         }
-        return benchOrder[slot.getSlotType() - 1];
+        return field.getBenchPokemon(slot.getSlotType() - 1);
     }
 
     private List<VisualCardData> getCurrentHand() {
@@ -810,88 +681,15 @@ public class GameWindows extends JPanel {
     // CONTRATO PÚBLICO Y DTOs
     // =========================================================
 
-    public void setPokemonSlot(int playerNumber, int position, VisualPokemonData data) {
-        PokemonSlotPanel targetSlot = getSlot(playerNumber, position);
-        if (targetSlot != null) {
-            targetSlot.setPokemon(data);
-        }
-    }
-
-    public void setPlayerHand(int playerNumber, List<VisualCardData> cards) {
+    private void setPlayerHand(int playerNumber, List<VisualCardData> cards) {
         if (playerNumber == 1) {
             this.playerOneHand = cards;
         } else {
             this.playerTwoHand = cards;
         }
         if (this.currentPlayer == playerNumber) {
-            refreshHandVisual();
+            handCardsPanel.setCards(getCurrentHand());
         }
     }
 
-    public void setPlayerPoints(int playerNumber, int points) {
-        if (playerNumber == 1) {
-            this.playerOnePoints = points;
-        } else {
-            this.playerTwoPoints = points;
-        }
-        updateScoreMarkers();
-    }
-
-    private PokemonSlotPanel getSlot(int playerNumber, int position) {
-        if (playerNumber == 1) {
-            if (position == 0) return playerOneActiveSlot;
-            if (position == 1) return playerOneBenchSlotOne;
-            if (position == 2) return playerOneBenchSlotTwo;
-        } else {
-            if (position == 0) return playerTwoActiveSlot;
-            if (position == 1) return playerTwoBenchSlotOne;
-            if (position == 2) return playerTwoBenchSlotTwo;
-        }
-        return null;
-    }
-
-    public static class VisualPokemonData {
-        public String name;
-        public String spritePath;
-        public String audioPath;
-        public int currentHp;
-        public int maxHp;
-        public int retreatCost;
-        public String energyType = "";
-        public String energyDisplayName = "";
-        public int energyCount = 0;
-        public String stage = "";
-        public String[] attacks;
-        public int[] attackDamages;
-        public int[] energyCosts;
-
-        public VisualPokemonData(String name, String spritePath, String audioPath, int currentHp, int maxHp,
-                int retreatCost, String[] attacks, int[] attackDamages, int[] energyCosts) {
-            this.name = name;
-            this.spritePath = spritePath;
-            this.audioPath = audioPath;
-            this.currentHp = currentHp;
-            this.maxHp = maxHp;
-            this.retreatCost = retreatCost;
-            this.attacks = attacks;
-            this.attackDamages = attackDamages;
-            this.energyCosts = energyCosts;
-        }
-    }
-
-    public static class VisualCardData {
-        public String name;
-        public String category;
-        public String spritePath;
-        public String evolvesFrom;
-        public VisualPokemonData pokemonData;
-
-        public VisualCardData(String name, String category, String spritePath, String evolvesFrom, VisualPokemonData pokemonData) {
-            this.name = name;
-            this.category = category;
-            this.spritePath = spritePath;
-            this.evolvesFrom = evolvesFrom;
-            this.pokemonData = pokemonData;
-        }
-    }
 }

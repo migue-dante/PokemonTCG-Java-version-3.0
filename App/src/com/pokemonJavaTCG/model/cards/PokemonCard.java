@@ -149,7 +149,10 @@ return healthPoints <= 0;
     }
 
 public byte calculatePrizePoints() {
-return isEx ? (byte) 2 : (byte) 1;
+if (isEx) {
+    return (byte) 2;
+}
+return (byte) 1;
     }
 
 private void refreshMediaPaths() {

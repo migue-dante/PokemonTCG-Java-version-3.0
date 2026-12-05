@@ -140,9 +140,13 @@ public class CreatePlayers extends JPanel {
         this.setComponentZOrder(this.logoSmall, 0);
         this.btnSiguiente.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-                String nombreActual = CreatePlayers.this.txtNombre.getText();
+                String nombreActual = CreatePlayers.this.txtNombre.getText().trim();
                 String deckActual = (String)CreatePlayers.this.cmbDeck.getSelectedItem();
                 if (ValidationUtil.isPlayerNameEntered(nombreActual, NAME_PLACEHOLDER) && CreatePlayers.this.cmbDeck.getSelectedIndex() != 0) {
+                    if (CreatePlayers.this.numeroJugador == 2 && nombreActual.equalsIgnoreCase(CreatePlayers.this.nombreP1)) {
+                        PlayerDialogs.showDuplicatePlayerName(CreatePlayers.this);
+                        return;
+                    }
                     if (CreatePlayers.this.numeroJugador == 1) {
                         CreatePlayers panelP2 = new CreatePlayers(CreatePlayers.this.containerRef, 2, CreatePlayers.this.view, nombreActual, deckActual);
                         CreatePlayers.this.containerRef.add(panelP2, "PLAYER2");

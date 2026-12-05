@@ -417,7 +417,10 @@ public class Player {
         if (activePokemon == null) {
             return (byte) 0;
         }
-        byte reduction = activeRetreatCostReduced ? (byte) 1 : (byte) 0;
+        byte reduction = 0;
+        if (activeRetreatCostReduced) {
+            reduction = 1;
+        }
         return (byte) Math.max(0, activePokemon.getRetreatCost() - reduction);
     }
 

@@ -18,7 +18,7 @@ public enum Type {
     public boolean isWeakTo(Type attacker) {
         switch (this) {
             case WATER:
-                return attacker == ELECTRIC || attacker == FIRE; 
+                return attacker == ELECTRIC;
             case FIRE:
                 return attacker == WATER;
             case COLORLESS:
@@ -26,6 +26,5 @@ public enum Type {
             default:
                 return false;
         }
-        
     }
 }

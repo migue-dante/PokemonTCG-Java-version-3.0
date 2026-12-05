@@ -280,7 +280,11 @@ public class ConsoleView implements GameView {
         }
 
         System.out.println("Seleccion:");
-        int choice = readChoice(canCancel ? 0 : 1, options.size());
+        int minimum = 1;
+        if (canCancel) {
+            minimum = 0;
+        }
+        int choice = readChoice(minimum, options.size());
         if (choice == 0) {
             return null;
         }

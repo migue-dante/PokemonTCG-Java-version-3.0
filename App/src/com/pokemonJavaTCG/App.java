@@ -18,7 +18,10 @@ public class App {
             System.out.println("1. Consola");
             System.out.println("2. Interfaz gráfica");
             System.out.println("0. Salir");
-            String option = scanner.hasNextLine() ? scanner.nextLine().trim() : "0";
+            String option = "0";
+            if (scanner.hasNextLine()) {
+                option = scanner.nextLine().trim();
+            }
 
             if (option.equals("0")) {
                 System.out.println("Saliendo de la aplicación...");

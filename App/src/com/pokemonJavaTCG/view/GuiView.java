@@ -14,6 +14,7 @@ import java.awt.CardLayout;
 import java.awt.Component;
 import java.util.List;
 import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 
 public class GuiView implements GameView {
 
@@ -30,9 +31,14 @@ public class GuiView implements GameView {
     @Override
     public void start(GameController controller) {
         this.controller = controller;
-        principalWindows = new PrincipalWindows(this);
-        principalWindows.setLocationRelativeTo(null);
-        principalWindows.setVisible(true);
+        SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+                principalWindows = new PrincipalWindows(GuiView.this);
+                principalWindows.setLocationRelativeTo(null);
+                principalWindows.setVisible(true);
+            }
+        });
     }
 
     // Lanzar moneda
@@ -48,7 +54,7 @@ public class GuiView implements GameView {
 
     // Abrir tablero
     public void openBoard() {
-        JPanel container = principalWindows.getContainer();
+        JPanel container = principalWindows.getContentPanel();
         board = new GameWindows(controller, playerOneName, playerOneDeck, playerTwoName, playerTwoDeck);
         container.add(board, "GAME_BOARD");
         ((CardLayout) container.getLayout()).show(container, "GAME_BOARD");
@@ -56,7 +62,7 @@ public class GuiView implements GameView {
     }
 
     private void startNewMatch() {
-        JPanel container = principalWindows.getContainer();
+        JPanel container = principalWindows.getContentPanel();
         container.remove(board);
         board = null;
         container.add(new CreatePlayers(container, 1, this), "PLAYER1");

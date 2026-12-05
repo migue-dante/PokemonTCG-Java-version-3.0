@@ -33,7 +33,10 @@ public class Game {
         if (playerOne == null || playerTwo == null) {
             return null;
         }
-        return random.nextBoolean() ? playerOne : playerTwo;
+        if (random.nextBoolean()) {
+            return playerOne;
+        }
+        return playerTwo;
     }
 
     public boolean prepareInitialHands() {

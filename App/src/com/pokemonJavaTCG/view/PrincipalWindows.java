@@ -10,11 +10,14 @@ import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
-import java.awt.Image;
+import java.awt.Rectangle;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+import java.awt.event.ContainerAdapter;
+import java.awt.event.ContainerEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
-import java.net.URL;
 import javax.swing.ImageIcon;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -34,6 +37,10 @@ public class PrincipalWindows extends JFrame {
     private JPanel panelExit;
     private JPanel panelSettings;
     private JPanel topBar;
+    private Rectangle normalBounds;
+    private boolean fullScreen;
+    private int scaledWidth;
+    private int scaledHeight;
     private GuiView view;
 
     public PrincipalWindows(GuiView view) {
@@ -41,7 +48,7 @@ public class PrincipalWindows extends JFrame {
         this.initComponents();
     }
 
-    public JPanel getContainer() {
+    public JPanel getContentPanel() {
         return this.container;
     }
 
@@ -62,6 +69,18 @@ public class PrincipalWindows extends JFrame {
 
         this.container.setPreferredSize(new Dimension(800, 500));
         this.container.setLayout(new CardLayout());
+        this.container.addContainerListener(new ContainerAdapter() {
+            @Override
+            public void componentAdded(ContainerEvent evt) {
+                ScaleManager.getInstance().applyScaleToComponent(evt.getChild(), false);
+            }
+        });
+        this.container.addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent evt) {
+                updateScale();
+            }
+        });
         this.container.add(this.mainMenu, "MENU");
         this.getContentPane().add(this.container, BorderLayout.CENTER);
 
@@ -90,7 +109,7 @@ public class PrincipalWindows extends JFrame {
         this.labelSettings.setHorizontalAlignment(SwingConstants.CENTER);
         this.labelSettings.setVerticalAlignment(SwingConstants.CENTER);
         this.labelSettings.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        ImageIcon gearIcon = loadScaledIcon(GEAR_ICON_PATH, 20, 20);
+        ImageIcon gearIcon = ResourceManager.loadStretchedIcon(GEAR_ICON_PATH, 20, 20);
         if (gearIcon != null) {
             this.labelSettings.setIcon(gearIcon);
         }
@@ -151,26 +170,46 @@ public class PrincipalWindows extends JFrame {
         dialog.setVisible(true);
     }
 
-    private ImageIcon loadScaledIcon(String path, int width, int height) {
-        URL resource = ResourceManager.findResource(path);
-        if (resource == null) {
-            System.err.println("Icon resource not found: " + path);
-            return null;
-        }
-        ImageIcon original = new ImageIcon(resource);
-        Image scaled = original.getImage().getScaledInstance(width, height, Image.SCALE_SMOOTH);
-        return new ImageIcon(scaled);
-    }
-
     private void topBarMousePressed(MouseEvent evt) {
         this.xMouse = evt.getX();
         this.yMouse = evt.getY();
     }
 
     private void topBarMouseDragged(MouseEvent evt) {
+        if (fullScreen) {
+            return;
+        }
         int x = evt.getXOnScreen();
         int y = evt.getYOnScreen();
         this.setLocation(x - this.xMouse, y - this.yMouse);
+    }
+
+    public void setFullScreenMode(boolean enabled) {
+        if (fullScreen == enabled) {
+            return;
+        }
+        fullScreen = enabled;
+        if (enabled) {
+            normalBounds = getBounds();
+            setBounds(getGraphicsConfiguration().getBounds());
+        } else {
+            setBounds(normalBounds);
+        }
+        validate();
+        updateScale();
+        ThemeManager.getInstance().setFullScreenEnabled(enabled);
+        repaint();
+    }
+
+    private void updateScale() {
+        int width = container.getWidth();
+        int height = container.getHeight();
+        if (width > 0 && height > 0 && (width != scaledWidth || height != scaledHeight)) {
+            scaledWidth = width;
+            scaledHeight = height;
+            ScaleManager.getInstance().updateScale(width, height);
+            ScaleManager.getInstance().applyScale(container);
+        }
     }
 
     private void labelExitMouseClicked(MouseEvent evt) {

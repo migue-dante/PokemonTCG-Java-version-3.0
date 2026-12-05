@@ -77,10 +77,17 @@ public final class BattleDialogs {
     }
 
     static String[] pokemonOptions(List<PokemonCard> pokemon, boolean showHealth, boolean allowFinish) {
-        String[] options = new String[pokemon.size() + (allowFinish ? 1 : 0)];
+        int optionCount = pokemon.size();
+        if (allowFinish) {
+            optionCount++;
+        }
+        String[] options = new String[optionCount];
         for (int i = 0; i < pokemon.size(); i++) {
             PokemonCard card = pokemon.get(i);
-            options[i] = card.getName() + (showHealth ? " (" + card.getHealthPoints() + " PS)" : "");
+            options[i] = card.getName();
+            if (showHealth) {
+                options[i] += " (" + card.getHealthPoints() + " PS)";
+            }
         }
         if (allowFinish) {
             options[options.length - 1] = "Ninguno";
@@ -99,6 +106,9 @@ public final class BattleDialogs {
     }
 
     static <T> T selectedItem(List<T> items, int choice) {
-        return choice >= 0 && choice < items.size() ? items.get(choice) : null;
+        if (choice >= 0 && choice < items.size()) {
+            return items.get(choice);
+        }
+        return null;
     }
 }

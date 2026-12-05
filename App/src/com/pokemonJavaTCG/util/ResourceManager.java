@@ -27,7 +27,10 @@ public final class ResourceManager {
             return url;
         }
         // Fallback for when resources/ is not on the classpath (IDE or plain javac/java runs).
-        String relative = path.startsWith("/") ? path.substring(1) : path;
+        String relative = path;
+        if (path.startsWith("/")) {
+            relative = path.substring(1);
+        }
         for (String root : new String[] {"App/resources", "resources", "../resources"}) {
             Path file = Paths.get(root, relative);
             if (Files.isRegularFile(file)) {
@@ -66,6 +69,25 @@ public final class ResourceManager {
         int scaledHeight = Math.max(1, (int) (originalHeight * scale));
         Image scaledImage = originalIcon.getImage().getScaledInstance(scaledWidth, scaledHeight, Image.SCALE_SMOOTH);
         return new ImageIcon(scaledImage);
+    }
+
+    public static ImageIcon loadStretchedIcon(String path, int width, int height) {
+        if (width <= 0 || height <= 0) {
+            System.err.println("Invalid icon dimensions for: " + path);
+            return null;
+        }
+        URL resource = findResource(path);
+        if (resource == null) {
+            System.err.println("Icon resource not found: " + path);
+            return null;
+        }
+        ImageIcon original = new ImageIcon(resource);
+        if (original.getIconWidth() <= 0 || original.getIconHeight() <= 0) {
+            System.err.println("Unable to read icon: " + path);
+            return null;
+        }
+        Image scaled = original.getImage().getScaledInstance(width, height, Image.SCALE_SMOOTH);
+        return new ImageIcon(scaled);
     }
 
     public static ImageIcon loadSprite(String path, int maxWidth, int maxHeight) {

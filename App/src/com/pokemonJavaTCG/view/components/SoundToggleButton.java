@@ -6,6 +6,8 @@ import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Insets;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
@@ -24,19 +26,36 @@ public final class SoundToggleButton extends JButton {
         setBorder(BorderFactory.createLineBorder(Color.GRAY));
         setMargin(new Insets(0, 0, 0, 0));
         setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        addActionListener(event -> {
-            audio.setMuted(!audio.isMuted());
-            updateState();
+        addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent event) {
+                audio.setMuted(!audio.isMuted());
+                updateState();
+            }
         });
         updateState();
     }
 
     private void updateState() {
         boolean muted = audio.isMuted();
-        ImageIcon icon = muted ? muteIcon : soundIcon;
-        String label = muted ? "Activar sonido" : "Silenciar sonido";
+        ImageIcon icon;
+        String label;
+        String fallback;
+        if (muted) {
+            icon = muteIcon;
+            label = "Activar sonido";
+            fallback = "M";
+        } else {
+            icon = soundIcon;
+            label = "Silenciar sonido";
+            fallback = "S";
+        }
         setIcon(icon);
-        setText(icon == null ? (muted ? "M" : "S") : null);
+        if (icon == null) {
+            setText(fallback);
+        } else {
+            setText(null);
+        }
         setToolTipText(label);
         getAccessibleContext().setAccessibleName(label);
     }
