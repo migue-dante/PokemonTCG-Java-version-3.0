@@ -1,10 +1,10 @@
 package com.pokemonJavaTCG.view.panels;
 
 import com.pokemonJavaTCG.util.ResourceManager;
+import com.pokemonJavaTCG.view.GuiView;
 import com.pokemonJavaTCG.view.Rescalable;
 import com.pokemonJavaTCG.view.ScaleManager;
 import com.pokemonJavaTCG.view.ThemeManager;
-import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics;
@@ -12,7 +12,6 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.util.Random;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JLabel;
@@ -48,16 +47,16 @@ public class CoinFlipPanel extends JPanel implements Rescalable {
     private boolean showingHeads = true;
     private boolean monedaLanzada = false;
     private boolean empiezaJugador1 = true;
-    private final Random random = new Random();
+    private String ganador = "";
 
-    private JPanel containerRef;
+    private GuiView view;
     private String nombreP1;
     private String deckP1;
     private String nombreP2;
     private String deckP2;
 
-    public CoinFlipPanel(JPanel container, String nombreP1, String deckP1, String nombreP2, String deckP2) {
-        this.containerRef = container;
+    public CoinFlipPanel(GuiView view, String nombreP1, String deckP1, String nombreP2, String deckP2) {
+        this.view = view;
         this.nombreP1 = nombreP1;
         this.deckP1 = deckP1;
         this.nombreP2 = nombreP2;
@@ -156,12 +155,10 @@ public class CoinFlipPanel extends JPanel implements Rescalable {
 
                 if (currentFrame >= TOTAL_FRAMES) {
                     animationTimer.stop();
-                    empiezaJugador1 = random.nextBoolean();
                     showingHeads = empiezaJugador1;
                     verticalScale = 1.0;
                     coinCanvas.repaint();
 
-                    String ganador = empiezaJugador1 ? nombreP1 : nombreP2;
                     lblGanador.setText(ganador);
                     winnerTitle.setVisible(true);
                     lblGanador.setVisible(true);
@@ -178,27 +175,31 @@ public class CoinFlipPanel extends JPanel implements Rescalable {
             public void actionPerformed(ActionEvent e) {
                 if (!monedaLanzada) {
                     btnAccion.setEnabled(false);
-                    currentFrame = 0;
-                    animationTimer.start();
+                    // El modelo decide
+                    view.startMatch(CoinFlipPanel.this, nombreP1, deckP1, nombreP2, deckP2);
                 } else {
-                    System.out.println("Inicia: " + (empiezaJugador1 ? nombreP1 : nombreP2));
-                    GameWindows gameWindows = new GameWindows(
-                            nombreP1, deckP1, nombreP2, deckP2, empiezaJugador1);
-                    containerRef.add(gameWindows, "GAME_BOARD");
-                    CardLayout cl = (CardLayout) containerRef.getLayout();
-                    cl.show(containerRef, "GAME_BOARD");
-                    // Primero se muestra el tablero y después empieza la preparación
-                    gameWindows.startMatch();
+                    view.openBoard();
                 }
             }
         });
+    }
+
+    // Animar resultado
+    public void showResult(String starterName) {
+        ganador = starterName;
+        empiezaJugador1 = starterName.equals(nombreP1);
+        currentFrame = 0;
+        animationTimer.start();
     }
 
     private class CoinCanvas extends JPanel {
         @Override
         protected void paintComponent(Graphics g) {
             super.paintComponent(g);
-            ImageIcon currentImage = showingHeads ? headsImage : tailsImage;
+            ImageIcon currentImage = tailsImage;
+            if (showingHeads) {
+                currentImage = headsImage;
+            }
             if (currentImage == null) return;
 
             Graphics2D g2d = (Graphics2D) g;

@@ -1,38 +1,42 @@
 package com.pokemonJavaTCG;
 
-import com.pokemonJavaTCG.view.console.ConsoleUI;
-import com.pokemonJavaTCG.view.VistaGui;
+import com.pokemonJavaTCG.controller.GameController;
+import com.pokemonJavaTCG.view.GameView;
+import com.pokemonJavaTCG.view.GuiView;
+import com.pokemonJavaTCG.view.console.ConsoleView;
 import java.util.Scanner;
 
 public class App {
-    public App() {
-    }
- 
+
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         System.out.println("Iniciando aplicación...");
-        System.out.println("Deseas jugar por consola o por interfaz gráfica?");
-        System.out.println("1. Consola");
-        System.out.println("2. Interfaz gráfica");
-        System.out.print("0. Salir");
-        System.out.println();
-        byte opcion = scanner.nextByte();
-        switch (opcion) {
-            case 0:
+
+        GameView view = null;
+        while (view == null) {
+            System.out.println("Deseas jugar por consola o por interfaz gráfica?");
+            System.out.println("1. Consola");
+            System.out.println("2. Interfaz gráfica");
+            System.out.println("0. Salir");
+            String option = "0";
+            if (scanner.hasNextLine()) {
+                option = scanner.nextLine().trim();
+            }
+
+            if (option.equals("0")) {
                 System.out.println("Saliendo de la aplicación...");
-                break;
-            case 1:
-                ConsoleUI console = new ConsoleUI();
-                console.run();
-                break;
-            case 2:
-                VistaGui vistaGui = new VistaGui();
-                vistaGui.run();
-                break;
-            default:
+                return;
+            } else if (option.equals("1")) {
+                view = new ConsoleView(scanner);
+            } else if (option.equals("2")) {
+                view = new GuiView();
+            } else {
                 System.out.println("Opción inválida porfavor intente de nuevo.");
+            }
         }
 
-        scanner.close();
+        // Solo cambia la vista
+        GameController controller = new GameController(view);
+        controller.start();
     }
 }

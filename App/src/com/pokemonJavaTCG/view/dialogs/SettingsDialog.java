@@ -10,12 +10,10 @@ import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Font;
-import java.awt.Image;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.net.URL;
 import javax.swing.ImageIcon;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
@@ -56,8 +54,8 @@ public class SettingsDialog extends JDialog {
 
     public SettingsDialog(JFrame owner) {
         super(owner, true);
-        this.soundIcon = loadScaledIcon(SOUND_ICON_PATH, 24, 24);
-        this.muteIcon = loadScaledIcon(MUTE_ICON_PATH, 24, 24);
+        this.soundIcon = ResourceManager.loadStretchedIcon(SOUND_ICON_PATH, 24, 24);
+        this.muteIcon = ResourceManager.loadStretchedIcon(MUTE_ICON_PATH, 24, 24);
         initComponents();
         setLocationRelativeTo(owner);
     }
@@ -353,14 +351,4 @@ public class SettingsDialog extends JDialog {
         repaint();
     }
 
-    private ImageIcon loadScaledIcon(String path, int width, int height) {
-        URL resource = ResourceManager.findResource(path);
-        if (resource == null) {
-            System.err.println("Icon resource not found: " + path);
-            return null;
-        }
-        ImageIcon original = new ImageIcon(resource);
-        Image scaled = original.getImage().getScaledInstance(width, height, Image.SCALE_SMOOTH);
-        return new ImageIcon(scaled);
-    }
 }

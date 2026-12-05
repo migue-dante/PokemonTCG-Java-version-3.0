@@ -2,6 +2,7 @@
 package com.pokemonJavaTCG.view.panels;
 
 import com.pokemonJavaTCG.util.ResourceManager;
+import com.pokemonJavaTCG.view.GuiView;
 import com.pokemonJavaTCG.view.audio.BackgroundMusic;
 import java.awt.CardLayout;
 import java.awt.Color;
@@ -22,8 +23,10 @@ public class MainMenu extends JPanel {
     private JButton btnQuickMatch;
     private JButton btnTutorial;
     private JButton btnExit;
+    private GuiView view;
 
-    public MainMenu() {
+    public MainMenu(GuiView view) {
+        this.view = view;
         this.initComponents();
         BackgroundMusic.playIntro();
     }
@@ -87,7 +90,7 @@ public class MainMenu extends JPanel {
             public void actionPerformed(ActionEvent e) {
                 System.out.println("Boton presionado: Partida Rapida");
                 JPanel container = (JPanel)MainMenu.this.getParent();
-                container.add(new CreatePlayers(container, 1), "PLAYER1");
+                container.add(new CreatePlayers(container, 1, MainMenu.this.view), "PLAYER1");
                 ((CardLayout)container.getLayout()).show(container, "PLAYER1");
             }
         });

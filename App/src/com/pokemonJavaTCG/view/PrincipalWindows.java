@@ -10,7 +10,6 @@ import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
-import java.awt.Image;
 import java.awt.Rectangle;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
@@ -19,7 +18,6 @@ import java.awt.event.ContainerEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
-import java.net.URL;
 import javax.swing.ImageIcon;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -43,14 +41,20 @@ public class PrincipalWindows extends JFrame {
     private boolean fullScreen;
     private int scaledWidth;
     private int scaledHeight;
+    private GuiView view;
 
-    public PrincipalWindows() {
+    public PrincipalWindows(GuiView view) {
+        this.view = view;
         this.initComponents();
+    }
+
+    public JPanel getContentPanel() {
+        return this.container;
     }
 
     private void initComponents() {
         this.container = new JPanel();
-        this.mainMenu = new MainMenu();
+        this.mainMenu = new MainMenu(this.view);
         this.topBar = new JPanel();
         this.panelSettings = new JPanel();
         this.labelSettings = new JLabel();
@@ -105,7 +109,7 @@ public class PrincipalWindows extends JFrame {
         this.labelSettings.setHorizontalAlignment(SwingConstants.CENTER);
         this.labelSettings.setVerticalAlignment(SwingConstants.CENTER);
         this.labelSettings.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        ImageIcon gearIcon = loadScaledIcon(GEAR_ICON_PATH, 20, 20);
+        ImageIcon gearIcon = ResourceManager.loadStretchedIcon(GEAR_ICON_PATH, 20, 20);
         if (gearIcon != null) {
             this.labelSettings.setIcon(gearIcon);
         }
@@ -164,17 +168,6 @@ public class PrincipalWindows extends JFrame {
     private void openSettingsDialog() {
         SettingsDialog dialog = new SettingsDialog(this);
         dialog.setVisible(true);
-    }
-
-    private ImageIcon loadScaledIcon(String path, int width, int height) {
-        URL resource = ResourceManager.findResource(path);
-        if (resource == null) {
-            System.err.println("Icon resource not found: " + path);
-            return null;
-        }
-        ImageIcon original = new ImageIcon(resource);
-        Image scaled = original.getImage().getScaledInstance(width, height, Image.SCALE_SMOOTH);
-        return new ImageIcon(scaled);
     }
 
     private void topBarMousePressed(MouseEvent evt) {

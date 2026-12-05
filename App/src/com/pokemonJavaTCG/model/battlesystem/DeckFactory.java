@@ -1,6 +1,7 @@
 package com.pokemonJavaTCG.model.battlesystem;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import com.pokemonJavaTCG.model.cards.AbstractCard;
 import com.pokemonJavaTCG.model.cards.ObjectCatalog;
 import com.pokemonJavaTCG.model.cards.ObjectCard;
@@ -74,13 +75,7 @@ public final class DeckFactory {
             return null;
         }
 
-        // Se mezclan los Pokemon basicos con intercambios aleatorios clasicos.
-        for (int i = basicCopies.size() - 1; i > 0; i--) {
-            int randomIndex = (int) (Math.random() * (i + 1));
-            AbstractCard currentCard = basicCopies.get(i);
-            basicCopies.set(i, basicCopies.get(randomIndex));
-            basicCopies.set(randomIndex, currentCard);
-        }
+        Collections.shuffle(basicCopies);
         ArrayList<AbstractCard> deckCards = new ArrayList<>();
         
         // Aseguramos primero los 6 Pokémon básicos
@@ -94,22 +89,12 @@ public final class DeckFactory {
         // Rellenamos el resto hasta llegar a 20 cartas
         ArrayList<AbstractCard> remainingCopies = new ArrayList<>(firstCopies);
         remainingCopies.addAll(secondCopies);
-        for (int i = remainingCopies.size() - 1; i > 0; i--) {
-            int randomIndex = (int) (Math.random() * (i + 1));
-            AbstractCard currentCard = remainingCopies.get(i);
-            remainingCopies.set(i, remainingCopies.get(randomIndex));
-            remainingCopies.set(randomIndex, currentCard);
-        }
+        Collections.shuffle(remainingCopies);
         int cardsNeeded = 20 - deckCards.size();
         for (int i = 0; i < cardsNeeded; i++) {
             deckCards.add(remainingCopies.get(i));
         }
-        for (int i = deckCards.size() - 1; i > 0; i--) {
-            int randomIndex = (int) (Math.random() * (i + 1));
-            AbstractCard currentCard = deckCards.get(i);
-            deckCards.set(i, deckCards.get(randomIndex));
-            deckCards.set(randomIndex, currentCard);
-        }
+        Collections.shuffle(deckCards);
 
         // Retornará el Deck válido, o null si falla la validación final
         return createValidatedDeck(deckCards);

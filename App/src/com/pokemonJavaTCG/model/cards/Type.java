@@ -18,25 +18,11 @@ public enum Type {
     public boolean isWeakTo(Type attacker) {
         switch (this) {
             case WATER:
-                return attacker == GRASS || attacker == ELECTRIC;
+                return attacker == ELECTRIC;
             case FIRE:
                 return attacker == WATER;
-            case GRASS:
-                return attacker == FIRE;
             case COLORLESS:
-                return attacker == FIGHTING;
-            case FIGHTING:
                 return attacker == PSYCHIC;
-            case DARKNESS:
-                return attacker == FIGHTING;
-            case METAL:
-                return attacker == FIRE || attacker == FIGHTING;
-            case DRAGON:
-                return attacker == DRAGON;
-            case ELECTRIC:
-                return attacker == FIGHTING;
-            case PSYCHIC:
-                return attacker == DARKNESS;
             default:
                 return false;
         }

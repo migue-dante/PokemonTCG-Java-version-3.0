@@ -3,7 +3,7 @@ package com.pokemonJavaTCG.view.components;
 import com.pokemonJavaTCG.util.ResourceManager;
 import com.pokemonJavaTCG.view.Rescalable;
 import com.pokemonJavaTCG.view.ScaleManager;
-import com.pokemonJavaTCG.view.panels.GameWindows;
+import com.pokemonJavaTCG.view.data.VisualPokemonData;
 import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Font;
@@ -15,7 +15,7 @@ public class PokemonSlotPanel extends RoundedPanel implements Rescalable {
 
     private int owner;
     private int slotType;
-    private GameWindows.VisualPokemonData data;
+    private VisualPokemonData data;
 
     private JLabel nameLabel;
     private JLabel spriteLabel;
@@ -58,11 +58,11 @@ public class PokemonSlotPanel extends RoundedPanel implements Rescalable {
         return slotType;
     }
 
-    public GameWindows.VisualPokemonData getData() {
+    public VisualPokemonData getData() {
         return data;
     }
 
-    public void setPokemon(GameWindows.VisualPokemonData data) {
+    public void setPokemon(VisualPokemonData data) {
         this.data = data;
         refresh();
     }
@@ -74,15 +74,15 @@ public class PokemonSlotPanel extends RoundedPanel implements Rescalable {
             hpLabel.setText("");
             energyLabel.setText("");
         } else {
-            nameLabel.setText(data.name);
-            hpLabel.setText("PS: " + data.currentHp + "/" + data.maxHp);
-            if (data.energyCount > 0) {
-                energyLabel.setText("Energía: " + data.energyDisplayName + " " + data.energyCount);
+            nameLabel.setText(data.getName() + " · " + data.getStage());
+            hpLabel.setText("PS: " + data.getCurrentHp() + "/" + data.getMaxHp());
+            if (data.getEnergyCount() > 0) {
+                energyLabel.setText("Energía: " + data.getEnergyDisplayName() + " " + data.getEnergyCount());
             } else {
                 energyLabel.setText("Energía:");
             }
             int spriteSize = ScaleManager.getInstance().scaleMin(50);
-            ImageIcon icon = ResourceManager.loadSprite(data.spritePath, spriteSize, spriteSize);
+            ImageIcon icon = ResourceManager.loadSprite(data.getSpritePath(), spriteSize, spriteSize);
             spriteLabel.setIcon(icon);
         }
         repaint();

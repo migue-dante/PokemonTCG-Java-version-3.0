@@ -3,7 +3,7 @@ package com.pokemonJavaTCG.model.cards;
 import com.pokemonJavaTCG.model.battlesystem.Game;
 import com.pokemonJavaTCG.model.battlesystem.Player;
 
-public class TrainerCard extends AbstractCard implements Effect {
+public abstract class TrainerCard extends AbstractCard implements Activable {
 
     private final String trainerType; // "Soporte" u "Objeto"
 
@@ -26,18 +26,5 @@ public class TrainerCard extends AbstractCard implements Effect {
     }
 
     @Override
-    public boolean activateEffect(Game game, Player player, PokemonCard target) {
-        if (player == null) {
-            return false;
-        }
-
-        switch (getName()) {
-            case "Investigacion del Profesor":
-                return player.useProfessorResearch();
-            case "Misty":
-                return player.attachWaterEnergy(target, (byte) 3) > 0;
-            default:
-                return false;
-        }
-    }
+    public abstract boolean activateEffect(Game game, Player player, PokemonCard target);
 }

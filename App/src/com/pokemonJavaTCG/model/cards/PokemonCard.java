@@ -2,7 +2,7 @@ package com.pokemonJavaTCG.model.cards;
 
 import java.util.ArrayList;
 
-public class PokemonCard extends AbstractCard {
+public abstract class PokemonCard extends AbstractCard {
 
 private short healthPoints;
 private final short maxHealthPoints;
@@ -10,7 +10,6 @@ private byte retreatCost;
 private ArrayList<Attack> attacks;
 private boolean isEx;
 private byte attachedEnergy;
-private final byte phase;
 private final String evolvesFrom;
 private Type type = Type.COLORLESS;
 private String imagePath;
@@ -19,11 +18,11 @@ private String audioPath;
 // Constructors
 public PokemonCard(String name, short healthPoints, byte retreatCost,
 ArrayList<Attack> attacks, boolean isEx) {
-this(name, healthPoints, retreatCost, attacks, isEx, (byte) 1, null);
+this(name, healthPoints, retreatCost, attacks, isEx, null);
     }
 
 public PokemonCard(String name, short healthPoints, byte retreatCost,
-ArrayList<Attack> attacks, boolean isEx, byte phase, String evolvesFrom) {
+ArrayList<Attack> attacks, boolean isEx, String evolvesFrom) {
 super(name, "Pokemon");
 this.healthPoints = (short) Math.max(0, healthPoints);
 this.maxHealthPoints = this.healthPoints;
@@ -35,12 +34,8 @@ if (attacks == null) {
 }
 this.isEx = isEx;
 this.attachedEnergy = 0;
-this.phase = phase >= 1 && phase <= 3 ? phase : (byte) 1;
-if (this.phase == 1) {
-this.evolvesFrom = null;
-} else {
 this.evolvesFrom = evolvesFrom;
-}
+
 refreshMediaPaths();
 
     }
@@ -48,8 +43,8 @@ refreshMediaPaths();
 // Constructor con tipo: usa el constructor de arriba y despues guarda el tipo.
 // Los otros dos constructores siguen dejando COLORLESS por defecto.
 public PokemonCard(String name, short healthPoints, byte retreatCost,
-ArrayList<Attack> attacks, boolean isEx, byte phase, String evolvesFrom, Type type) {
-this(name, healthPoints, retreatCost, attacks, isEx, phase, evolvesFrom);
+ArrayList<Attack> attacks, boolean isEx, String evolvesFrom, Type type) {
+this(name, healthPoints, retreatCost, attacks, isEx, evolvesFrom);
 setType(type);
     }
 
@@ -62,7 +57,6 @@ public PokemonCard() {
     this.attacks = new ArrayList<>();
     this.isEx = false;
     this.attachedEnergy = 0;
-    this.phase = 1;
     this.evolvesFrom = null;
     this.type = Type.COLORLESS;
 }
@@ -94,10 +88,6 @@ public byte getAttachedEnergy() {
 return attachedEnergy;
     }
 
-public byte getPhase() {
-return phase;
-    }
-
 public String getEvolvesFrom() {
 return evolvesFrom;
     }
@@ -121,9 +111,13 @@ public String getAudioPath() {
 return audioPath;
     }
 
-public boolean isBasicPokemon() {
-return phase == 1;
-    }
+public abstract boolean isBasicPokemon();
+
+public abstract String getStageName();
+
+public boolean canEvolveFrom(PokemonCard previous) {
+    return false;
+}
 
 public void setAttachedEnergy(byte attachedEnergy) {
 this.attachedEnergy = (byte) Math.max(0, attachedEnergy);
@@ -155,7 +149,10 @@ return healthPoints <= 0;
     }
 
 public byte calculatePrizePoints() {
-return isEx ? (byte) 2 : (byte) 1;
+if (isEx) {
+    return (byte) 2;
+}
+return (byte) 1;
     }
 
 private void refreshMediaPaths() {
@@ -256,7 +253,7 @@ switch (pokemonName) {
 public String toString() {
 StringBuilder description = new StringBuilder();
 description.append(getName())
-                .append(" (Fase ").append(phase)
+                .append(" (").append(getStageName()).append(")")
                 .append(", ").append(healthPoints).append('/').append(maxHealthPoints).append(" PS");
 if (evolvesFrom != null) {
 description.append(", evoluciona de ").append(evolvesFrom);

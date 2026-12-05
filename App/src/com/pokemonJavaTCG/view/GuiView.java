@@ -1,0 +1,148 @@
+package com.pokemonJavaTCG.view;
+
+import com.pokemonJavaTCG.controller.GameController;
+import com.pokemonJavaTCG.model.battlesystem.Game;
+import com.pokemonJavaTCG.model.cards.Attack;
+import com.pokemonJavaTCG.model.cards.PokemonCard;
+import com.pokemonJavaTCG.view.audio.AudioManager;
+import com.pokemonJavaTCG.view.audio.BackgroundMusic;
+import com.pokemonJavaTCG.view.dialogs.BattleDialogs;
+import com.pokemonJavaTCG.view.panels.CoinFlipPanel;
+import com.pokemonJavaTCG.view.panels.CreatePlayers;
+import com.pokemonJavaTCG.view.panels.GameWindows;
+import java.awt.CardLayout;
+import java.awt.Component;
+import java.util.List;
+import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
+
+public class GuiView implements GameView {
+
+    private GameController controller;
+    private PrincipalWindows principalWindows;
+    private CoinFlipPanel coinPanel;
+    private GameWindows board;
+
+    private String playerOneName;
+    private String playerOneDeck;
+    private String playerTwoName;
+    private String playerTwoDeck;
+
+    @Override
+    public void start(GameController controller) {
+        this.controller = controller;
+        SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+                principalWindows = new PrincipalWindows(GuiView.this);
+                principalWindows.setLocationRelativeTo(null);
+                principalWindows.setVisible(true);
+            }
+        });
+    }
+
+    // Lanzar moneda
+    public void startMatch(CoinFlipPanel coinPanel, String playerOneName, String playerOneDeck,
+            String playerTwoName, String playerTwoDeck) {
+        this.coinPanel = coinPanel;
+        this.playerOneName = playerOneName;
+        this.playerOneDeck = playerOneDeck;
+        this.playerTwoName = playerTwoName;
+        this.playerTwoDeck = playerTwoDeck;
+        controller.startMatch(playerOneName, playerOneDeck, playerTwoName, playerTwoDeck);
+    }
+
+    // Abrir tablero
+    public void openBoard() {
+        JPanel container = principalWindows.getContentPanel();
+        board = new GameWindows(controller, playerOneName, playerOneDeck, playerTwoName, playerTwoDeck);
+        container.add(board, "GAME_BOARD");
+        ((CardLayout) container.getLayout()).show(container, "GAME_BOARD");
+        controller.setupField();
+    }
+
+    private void startNewMatch() {
+        JPanel container = principalWindows.getContentPanel();
+        container.remove(board);
+        board = null;
+        container.add(new CreatePlayers(container, 1, this), "PLAYER1");
+        ((CardLayout) container.getLayout()).show(container, "PLAYER1");
+        container.revalidate();
+        container.repaint();
+        BackgroundMusic.playIntro();
+    }
+
+    private BattleDialogs dialogs() {
+        Component parent = board;
+        if (parent == null) {
+            parent = principalWindows;
+        }
+        return new BattleDialogs(parent);
+    }
+
+    @Override
+    public void showState(Game game) {
+        if (board != null) {
+            board.refresh(game);
+        }
+    }
+
+    @Override
+    public void showMessage(String message) {
+        if (board != null) {
+            board.addLog(message);
+        }
+        dialogs().showMessage(message);
+    }
+
+    @Override
+    public void showEvent(String message) {
+        if (board != null) {
+            board.addLog(message);
+        }
+    }
+
+    @Override
+    public void showError(String message) {
+        dialogs().showWarning(message);
+    }
+
+    @Override
+    public PokemonCard choosePokemon(String message, List<PokemonCard> options, boolean canCancel) {
+        return dialogs().choosePokemon(message, options, canCancel);
+    }
+
+    @Override
+    public Attack chooseAttack(PokemonCard attacker) {
+        Attack attack = dialogs().chooseAttack(attacker);
+        if (attack != null) {
+            AudioManager.getInstance().playEffect(attacker.getAudioPath());
+        }
+        return attack;
+    }
+
+    @Override
+    public void showCoinResult(String starterName) {
+        coinPanel.showResult(starterName);
+    }
+
+    @Override
+    public void showPreparation(String playerName) {
+        dialogs().showPreparation(playerName);
+    }
+
+    @Override
+    public void showTurnChange(String playerName) {
+        board.showTurnTransition(playerName);
+    }
+
+    @Override
+    public void announceWinner(String winnerName, String reason) {
+        int choice = board.finishGame(winnerName, reason);
+        if (choice == 0) {
+            startNewMatch();
+        } else if (choice == 1) {
+            System.exit(0);
+        }
+    }
+}

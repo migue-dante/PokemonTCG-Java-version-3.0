@@ -8,15 +8,15 @@ public final class ObjectCatalog {
     }
 
     public static ObjectCard createPotion() {
-        return new ObjectCard("Pocion");
+        return new PotionCard();
     }
 
     public static ObjectCard createPokeBall() {
-        return new ObjectCard("Poke Ball");
+        return new PokeBallCard();
     }
 
     public static ObjectCard createSpeedBoost() {
-        return new ObjectCard("Turbo Velocidad");
+        return new SpeedBoostCard();
     }
 
     public static ArrayList<ObjectCard> createAllObjectCards() {

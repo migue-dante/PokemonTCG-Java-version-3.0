@@ -2,6 +2,7 @@
 package com.pokemonJavaTCG.model.battlesystem;
 //funciones de java
 import java.util.ArrayList; //listas
+import java.util.Collections;
 //importes de clases
 import com.pokemonJavaTCG.model.cards.AbstractCard;
 import com.pokemonJavaTCG.model.cards.PokemonCard;
@@ -49,12 +50,7 @@ public class Deck {
     }
 
     public void shuffle() { //baraja el mazo
-        for (int i = cardsDeck.size() - 1; i > 0; i--) {
-            int randomIndex = (int) (Math.random() * (i + 1));
-            AbstractCard currentCard = cardsDeck.get(i);
-            cardsDeck.set(i, cardsDeck.get(randomIndex));
-            cardsDeck.set(randomIndex, currentCard);
-        }
+        Collections.shuffle(cardsDeck);
     }
 
     public AbstractCard drawCard() {//roba la carta superior del mazo

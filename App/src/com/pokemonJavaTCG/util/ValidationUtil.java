@@ -9,6 +9,6 @@ public final class ValidationUtil {
     }
 
     public static boolean isPlayerNameEntered(String name, String placeholder) {
-        return hasText(name) && !name.equals(placeholder);
+        return hasText(name) && !name.trim().isEmpty() && !name.trim().equals(placeholder);
     }
 }

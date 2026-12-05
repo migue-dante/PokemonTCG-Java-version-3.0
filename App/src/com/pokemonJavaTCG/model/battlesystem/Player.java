@@ -3,7 +3,7 @@ package com.pokemonJavaTCG.model.battlesystem;
 import java.util.ArrayList;
 import com.pokemonJavaTCG.model.cards.AbstractCard;
 import com.pokemonJavaTCG.model.cards.Attack;
-import com.pokemonJavaTCG.model.cards.Effect;
+import com.pokemonJavaTCG.model.cards.Activable;
 import com.pokemonJavaTCG.model.cards.PokemonCard;
 import com.pokemonJavaTCG.model.cards.TrainerCard;
 import com.pokemonJavaTCG.model.cards.Type;
@@ -324,10 +324,10 @@ public class Player {
 
     
     public boolean playPlayableCard(AbstractCard card, Game game, PokemonCard target) {
-         if (!(card instanceof Effect)) {
+         if (!(card instanceof Activable)) {
             return false;
         }
-         Effect cardWithEffect = (Effect) card;
+         Activable cardWithEffect = (Activable) card;
          if (hand == null || !hand.getCards().contains(card)) {
              return false;
          }
@@ -355,7 +355,7 @@ public class Player {
 
     // Devuelve por qué no se puede jugar la carta de entrenador, o null si sí se puede
     public String getPlayCardError(AbstractCard card) {
-        if (!(card instanceof Effect) || hand == null || !hand.getCards().contains(card)) {
+        if (!(card instanceof Activable) || hand == null || !hand.getCards().contains(card)) {
             return "Esa carta no se puede jugar.";
         }
         boolean isSupportCard = card instanceof TrainerCard && ((TrainerCard) card).isSupport();
@@ -417,7 +417,10 @@ public class Player {
         if (activePokemon == null) {
             return (byte) 0;
         }
-        byte reduction = activeRetreatCostReduced ? (byte) 1 : (byte) 0;
+        byte reduction = 0;
+        if (activeRetreatCostReduced) {
+            reduction = 1;
+        }
         return (byte) Math.max(0, activePokemon.getRetreatCost() - reduction);
     }
 
@@ -483,10 +486,9 @@ public class Player {
         if (turnsStarted <= 1) {
             return "No puedes evolucionar en tu primer turno.";
         }
-        if (evolution.getEvolvesFrom() == null || !evolution.getEvolvesFrom().equals(target.getName())
-                || evolution.getPhase() != target.getPhase() + 1) {
+        if (!evolution.canEvolveFrom(target)) {
             return evolution.getName() + " no evoluciona de " + target.getName() + ".";
-        }
+    }
         if (!pokemonEligibleToEvolve.contains(target)) {
             return target.getName() + " entró en juego este turno o ya evolucionó en este turno.";
         }
@@ -518,9 +520,8 @@ public class Player {
 
     private boolean canEvolve(PokemonCard currentPokemon, PokemonCard evolution) {
         return currentPokemon != null
-                && pokemonEligibleToEvolve.contains(currentPokemon)
-                && evolution.getEvolvesFrom() != null
-                && evolution.getPhase() == currentPokemon.getPhase() + 1
-                && evolution.getEvolvesFrom().equals(currentPokemon.getName());
+            && pokemonEligibleToEvolve.contains(currentPokemon)
+            && evolution != null
+            && evolution.canEvolveFrom(currentPokemon);    
     }
 }

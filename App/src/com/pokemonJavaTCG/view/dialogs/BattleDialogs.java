@@ -18,14 +18,17 @@ public final class BattleDialogs {
                 "Preparación");
     }
 
-    public PokemonCard chooseBasicPokemon(List<PokemonCard> basics, String playerName, String message,
-            boolean allowFinish) {
-        String[] options = pokemonOptions(basics, true, allowFinish);
-        if (options.length == 0) {
+    // Elegir un Pokémon
+    public PokemonCard choosePokemon(String message, List<PokemonCard> pokemon, boolean canCancel) {
+        if (pokemon.isEmpty()) {
             return null;
         }
-        int choice = showOptions(message, playerName, options);
-        return selectedItem(basics, choice);
+        String[] options = pokemonOptions(pokemon, true, canCancel);
+        int choice = showOptions(message, "Elegir Pokémon", options);
+        while (!canCancel && choice < 0) {
+            choice = showOptions(message, "Elegir Pokémon", options);
+        }
+        return selectedItem(pokemon, choice);
     }
 
     public Attack chooseAttack(PokemonCard attacker) {
@@ -35,35 +38,8 @@ public final class BattleDialogs {
         return selectedItem(attacks, choice);
     }
 
-    public PokemonCard chooseNewActivePokemon(String playerName, List<PokemonCard> bench) {
-        String[] options = pokemonOptions(bench, true, false);
-        int choice = -1;
-        while (choice < 0) {
-            choice = showOptions(playerName + ", elige tu nuevo Pokémon activo:", "Nuevo Pokémon activo", options);
-        }
-        return selectedItem(bench, choice);
-    }
-
-    public PokemonCard chooseRetreatPokemon(String activeName, int retreatCost, List<PokemonCard> bench) {
-        String[] options = pokemonOptions(bench, true, false);
-        int choice = showOptions("¿Qué Pokémon de la banca reemplaza a " + activeName
-                + "? (costo: " + retreatCost + " energía)", "Retirada", options);
-        return selectedItem(bench, choice);
-    }
-
-    public PokemonCard chooseWaterPokemon(List<PokemonCard> pokemon) {
-        int choice = showOptions("¿A qué Pokémon de Agua le das la energía?", "Misty",
-                pokemonOptions(pokemon, false, false));
-        return selectedItem(pokemon, choice);
-    }
-
     public boolean confirmBenchSelection(String pokemonName) {
         return confirm("¿Deseas seleccionar a " + pokemonName + " para ponerlo en la banca?", "Banca");
-    }
-
-    public boolean confirmPotion(String cardName) {
-        return confirm("¿Deseas usar " + cardName + "? Luego selecciona el Pokémon que quieres curar.",
-                "Usar Poción");
     }
 
     public boolean confirmCard(String cardName) {
@@ -78,12 +54,8 @@ public final class BattleDialogs {
         showInformation("¡" + pokemonName + " evolucionó a " + evolutionName + "!", "Evolución");
     }
 
-    public void showAttackResult(String result) {
-        showInformation(result, "Ataque");
-    }
-
-    public void showWinner(String winner) {
-        showInformation("¡" + winner + " gana la partida!", "Partida terminada");
+    public void showMessage(String message) {
+        showInformation(message, "Pokémon TCG");
     }
 
     public void showWarning(String message) {
@@ -105,13 +77,20 @@ public final class BattleDialogs {
     }
 
     static String[] pokemonOptions(List<PokemonCard> pokemon, boolean showHealth, boolean allowFinish) {
-        String[] options = new String[pokemon.size() + (allowFinish ? 1 : 0)];
+        int optionCount = pokemon.size();
+        if (allowFinish) {
+            optionCount++;
+        }
+        String[] options = new String[optionCount];
         for (int i = 0; i < pokemon.size(); i++) {
             PokemonCard card = pokemon.get(i);
-            options[i] = card.getName() + (showHealth ? " (" + card.getHealthPoints() + " PS)" : "");
+            options[i] = card.getName();
+            if (showHealth) {
+                options[i] += " (" + card.getHealthPoints() + " PS)";
+            }
         }
         if (allowFinish) {
-            options[options.length - 1] = "Terminar";
+            options[options.length - 1] = "Ninguno";
         }
         return options;
     }
@@ -127,6 +106,9 @@ public final class BattleDialogs {
     }
 
     static <T> T selectedItem(List<T> items, int choice) {
-        return choice >= 0 && choice < items.size() ? items.get(choice) : null;
+        if (choice >= 0 && choice < items.size()) {
+            return items.get(choice);
+        }
+        return null;
     }
 }

@@ -29,15 +29,14 @@ public class Game {
         this.random = new Random();
     }
 
-    public void start() {
-        System.out.println("Nueva partida iniciada.");
-    }
-
     public Player flipCoinToStart() {
         if (playerOne == null || playerTwo == null) {
             return null;
         }
-        return random.nextBoolean() ? playerOne : playerTwo;
+        if (random.nextBoolean()) {
+            return playerOne;
+        }
+        return playerTwo;
     }
 
     public boolean prepareInitialHands() {
